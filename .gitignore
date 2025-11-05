@@ -1,0 +1,53 @@
+# --- LaTeX intermediate and generated files ---
+*.aux
+*.log
+*.toc
+*.lof
+*.lot
+*.out
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.nav
+*.snm
+*.vrb
+*.run.xml
+*.xdv
+*.bcf
+*.blg
+*.bbl
+
+# Ignore generated PDFs (uncomment if you want to track PDF outputs)
+*.pdf
+
+# LaTeX build directories
+_minted-* 
+_build/
+build/
+out/
+
+# Temporary and backup files
+*~
+*.bak
+*.orig
+*.tmp
+*.swp
+*.tdo
+
+# Editors/IDE
+.vscode/
+.idea/
+*.suo
+*.user
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+ehthumbs.db
+
+# Image editor / thumbnail caches
+Thumbs.db
+
+# If you ever add other tool-specific directories, add them below
+# e.g., latexmk state files, auxiliary folders, editor settings

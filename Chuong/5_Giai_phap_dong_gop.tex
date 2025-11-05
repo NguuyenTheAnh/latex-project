@@ -1,0 +1,72 @@
+\documentclass[../DoAn.tex]{subfiles}
+\begin{document}
+
+% ===================================================================
+% MỞ ĐẦU CHƯƠNG
+% ===================================================================
+\noindent % Bắt đầu đoạn văn không thụt đầu dòng
+Sau khi đã trình bày về thiết kế tổng thể và các chi tiết triển khai hệ thống ở Chương 4, Chương 5 sẽ nói về giải pháp kỹ thuật được xem là đóng góp nổi bật mà em thực hiện trong toàn bộ quá trình làm đồ án. Đóng góp này là tạo nên sự khác biệt và giá trị thực tiễn cho "Hệ thống đặt đồ ăn cho nhà hàng và thanh toán": việc xây dựng và tích hợp thành công quy trình thanh toán trực tuyến theo thời gian thực sử dụng ZaloPay.
+
+% ===================================================================
+% MỤC 5.1: GIẢI PHÁP THANH TOÁN
+% ===================================================================
+\section{Giải pháp tích hợp thanh toán trực tuyến thời gian thực với ZaloPay}
+\label{sec:payment_solution}
+
+\subsection{Giới thiệu}
+\label{ssec:payment_problem}
+Một trong những mục tiêu cốt lõi của đồ án là tự động hóa tối đa quy trình phục vụ tại nhà hàng, từ lúc đặt món cho đến khi hoàn tất thanh toán. Các phương thức thanh toán truyền thống như tiền mặt hoặc quẹt thẻ qua máy POS đều phá vỡ luồng trải nghiệm số hóa của khách hàng và vẫn đòi hỏi sự can thiệp trực tiếp của nhân viên, gây ra độ trễ và tiềm ẩn sai sót. Do đó, một giải pháp thanh toán trực tuyến ngay trên thiết bị di động của khách hàng là yêu cầu bắt buộc.
+
+Bài toán đặt ra là phải tìm kiếm một cổng thanh toán trung gian (payment gateway) tại Việt Nam đáp ứng được các tiêu chí sau:
+\begin{itemize}
+    \item \textbf{Mức độ phổ biến:} Được nhiều người dùng Việt Nam tin tưởng và sử dụng.
+    \item \textbf{Tài liệu cho nhà phát triển:} Cung cấp tài liệu kỹ thuật rõ ràng, chi tiết và có môi trường thử nghiệm (sandbox).
+    \item \textbf{Cơ chế hoạt động an toàn:} Hỗ trợ các cơ chế bảo mật để đảm bảo tính toàn vẹn và xác thực của giao dịch.
+    \item \textbf{Hỗ trợ tương tác Server-to-Server:} Cho phép máy chủ của hệ thống có thể giao tiếp trực tiếp với máy chủ của cổng thanh toán để tạo và xác thực giao dịch một cách tin cậy.
+\end{itemize}
+
+Sau quá trình xem xét, ZaloPay \cite{ZaloPayDocs} được lựa chọn vì đáp ứng đầy đủ các tiêu chí trên.
+
+\subsection{Phân tích và Thiết kế giải pháp tích hợp}
+\label{ssec:payment_solution_design}
+Để giải quyết bài toán, một quy trình xử lý giao dịch khép kín đã được thiết kế, bao gồm sự tương tác giữa ba bên: Frontend (ứng dụng React của khách hàng), Backend (máy chủ NestJS của hệ thống), và máy chủ của ZaloPay.
+
+Quy trình kỹ thuật hoàn chỉnh từ lúc khách hàng nhấn nút "Thanh toán" cho đến khi đơn hàng được xác nhận được thực hiện qua các bước sau:
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.5]{Hinhve/Ảnh minh họa/luồng xử lý zalo pay.png}
+    \caption{Sơ đồ luồng xử lý giao dịch với ZaloPay}
+    \label{fig:zalopay_flow}
+\end{figure}
+
+\begin{enumerate}
+    \item \textbf{Khởi tạo yêu cầu (Client $\rightarrow$ Backend):} Khách hàng kiểm tra giỏ hàng và nhấn nút "Check out". Frontend gửi yêu cầu tạo đơn hàng lên backend, kèm theo thông tin giỏ hàng và thông tin khách.
+
+    \item \textbf{Tạo đơn hàng và Giao dịch (Backend):} Backend nhận yêu cầu, tạo một bản ghi trong bảng orders. Đồng thời, hệ thống tạo một mã giao dịch duy nhất của ứng dụng, ví dụ: {app\_trans\_id theo định dạng YYMMDD\_orderID.
+
+    \item \textbf{Tạo yêu cầu đến ZaloPay (Backend $\rightarrow$ ZaloPay Server):} Backend chuẩn bị một gói dữ liệu theo yêu cầu của ZaloPay, bao gồm các thông tin như `app\_id`, `app\_trans\_id`, `amount`, `description`, và quan trọng nhất là `callback\_url` - đường dẫn API trên backend để ZaloPay gửi kết quả về. Sau đó, hệ thống sử dụng một chuỗi khóa bí mật (secret key) để tạo chữ ký bảo mật \texttt{mac} cho toàn bộ gói dữ liệu. Yêu cầu này được gửi đến API "Tạo đơn hàng" của ZaloPay.
+
+    \item \textbf{Trả về thông tin thanh toán (Backend $\rightarrow$ Client):} Nếu yêu cầu hợp lệ, server ZaloPay trả về một đối tượng JSON chứa order\_url, là đường dẫn mà khách hàng sẽ được chuyển hướng đến để thực hiện thanh toán. Backend sẽ gửi lại order\_url này cho frontend.
+
+    \item \textbf{Khách hàng thanh toán (Client $\leftrightarrow$ ZaloPay):} Frontend nhận được order\_url và thực hiện chuyển hướng người dùng sang trang thanh toán của ZaloPay. Khách hàng thực hiện các thao tác xác thực và thanh toán trên giao diện của ZaloPay.
+
+    \item \textbf{Xử lý Callback (ZaloPay Server $\rightarrow$ Backend):} Đây là bước quan trọng nhất và diễn ra bất đồng bộ. Sau khi khách hàng hoàn tất thanh toán, server của ZaloPay sẽ ngay lập tức gửi một yêu cầu POST đến `callback\_url` đã đăng ký ở Bước 3. Dữ liệu trong callback chứa kết quả của giao dịch và cũng được mã hóa bằng một chữ ký mac khác.
+
+    \item \textbf{Xác thực Callback và Cập nhật hệ thống (Backend):} Tại API callback, backend thực hiện các nhiệm vụ sống còn:
+        \begin{itemize}
+            \item \textbf{Xác thực chữ ký MAC:} Hệ thống phải dùng key bí mật thứ hai của ZaloPay để tái tạo chữ ký từ dữ liệu nhận được và so sánh với chữ ký trong callback. Bước này đảm bảo rằng yêu cầu là hợp lệ và thực sự đến từ ZaloPay, chống lại các hành vi giả mạo.
+            \item \textbf{Cập nhật trạng thái:} Nếu xác thực thành công và giao dịch được báo là thành công, backend sẽ cập nhật trạng thái của đơn hàng tương ứng trong cơ sở dữ liệu.
+            \item \textbf{Thông báo thời gian thực:} Sau khi cập nhật, hệ thống có thể gửi một tín hiệu (qua WebSocket) đến giao diện Dashboard của quản lý, thông báo có một đơn hàng mới cần được xác nhận.
+        \end{itemize}
+\end{enumerate}
+
+
+\subsection{Kết quả đạt được}
+Việc nghiên cứu và triển khai thành công giải pháp trên đã mang lại những đóng góp và kết quả cụ thể, có giá trị cho đồ án:
+\begin{itemize}
+    \item \textbf{Tạo ra trải nghiệm người dùng liền mạch:} Giải pháp đã loại bỏ hoàn toàn các bước thủ công và thời gian chờ đợi trong khâu thanh toán. Khách hàng có thể chủ động hoàn tất toàn bộ quy trình từ đặt món đến trả tiền chỉ trên một thiết bị duy nhất, mang lại sự hài lòng và cảm giác hiện đại.
+    \item \textbf{Nâng cao hiệu quả vận hành và giảm thiểu rủi ro:} Quy trình tự động giúp giảm tải đáng kể công việc cho nhân viên phục vụ và thu ngân. Việc thanh toán trước khi chế biến cũng loại bỏ hoàn toàn rủi ro khách hàng rời đi mà không thanh toán, đảm bảo doanh thu cho nhà hàng.
+\end{itemize}
+
+\end{document}

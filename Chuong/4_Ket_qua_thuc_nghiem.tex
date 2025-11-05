@@ -1,0 +1,800 @@
+\documentclass[../DoAn.tex]{subfiles}
+\begin{document}
+
+% ===================================================================
+% CÁC PHẦN TRƯỚC (Người dùng đã viết)
+% ===================================================================
+\noindent % Bắt đầu đoạn văn không thụt đầu dòng
+Trên cơ sở các yêu cầu đã được phân tích ở Chương 2 và các công nghệ đã được lựa chọn ở Chương 3, Chương 4 trình bày chi tiết quá trình thiết kế và xây dựng hệ thống "Hệ thống đặt đồ ăn cho nhà hàng và thanh toán". Nội dung của chương bao gồm thiết kế kiến trúc tổng thể, thiết kế chi tiết các thành phần, cơ sở dữ liệu, quá trình triển khai, kiểm thử và đánh giá sản phẩm cuối cùng.
+
+\section{Thiết kế kiến trúc}
+\label{sec:design_architecture}
+
+\subsection{Lựa chọn kiến trúc phần mềm}
+\label{ssec:software_architecture_selection}
+Để đảm bảo hệ thống có khả năng bảo trì, mở rộng và phát triển bền vững, đồ án lựa chọn áp dụng kiến trúc \textbf{Modular Monolith}. Đây là một hướng tiếp cận hiện đại, kết hợp ưu điểm của kiến trúc nguyên khối (Monolith) về sự đơn giản trong việc triển khai và quản lý, cùng với ưu điểm của kiến trúc vi dịch vụ (Microservices) về tính module hóa và tách biệt nghiệp vụ.
+
+Trong kiến trúc này, toàn bộ hệ thống vẫn là một ứng dụng duy nhất (monolith), nhưng mã nguồn bên trong được phân chia thành các module độc lập, mỗi module chịu trách nhiệm cho một miền nghiệp vụ cụ thể (ví dụ: Quản lý Đơn hàng, Quản lý Thực đơn, Thanh toán...). Sự phân chia này giúp giảm thiểu sự phụ thuộc chéo, tăng tính tái sử dụng và cho phép các nhóm phát triển (trong tương lai) có thể làm việc song song trên các module khác nhau mà ít ảnh hưởng lẫn nhau.
+
+Để cụ thể hóa kiến trúc cho từng module, đồ án áp dụng chặt chẽ \textbf{Kiến trúc phân lớp (Layered Architecture)}, một biến thể của mô hình MVC, bao gồm các lớp chính sau:
+\begin{itemize}
+    \item \textbf{Controller Layer:} Lớp ngoài cùng, tiếp nhận các yêu cầu HTTP từ client, chịu trách nhiệm xác thực đầu vào và gọi đến các Service tương ứng để xử lý.
+    \item \textbf{Service Layer:} Lớp chứa toàn bộ logic nghiệp vụ của ứng dụng. Lớp này không phụ thuộc vào chi tiết của giao thức HTTP mà chỉ tập trung vào việc thực thi các quy tắc nghiệp vụ đã được định nghĩa.
+    \item \textbf{Data Access Layer (Repository):} Lớp chịu trách nhiệm giao tiếp với cơ sở dữ liệu. Nó trừu tượng hóa các thao tác truy vấn dữ liệu, giúp lớp Service không cần quan tâm đến hệ quản trị cơ sở dữ liệu cụ thể đang được sử dụng.
+\end{itemize}
+Việc áp dụng kiến trúc này giúp hệ thống có cấu trúc rõ ràng, các luồng dữ liệu và trách nhiệm được phân định mạch lạc, từ đó nâng cao chất lượng và độ tin cậy của phần mềm.
+
+\subsection{Thiết kế tổng quan}
+\label{ssec:high_level_design}
+Thiết kế tổng quan của hệ thống được mô tả thông qua biểu đồ gói (Package Diagram), thể hiện các module chính và mối quan hệ phụ thuộc giữa chúng. Các gói được tổ chức theo kiến trúc Modular Monolith đã nêu.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.42]{Hinhve/Package Diagram/pd.drawio.png}
+    \caption{Biểu đồ gói của hệ thống}
+    \label{fig:pd_2}
+\end{figure}
+
+Các gói chính trong hệ thống bao gồm:
+\begin{itemize}
+    \item \textbf{Account Module:} Quản lý thông tin người dùng (Quản lý, Nhân viên).
+    \item \textbf{Dish Module:} Quản lý các món ăn và danh mục thực đơn.
+    \item \textbf{Table Module:} Quản lý thông tin và trạng thái các bàn ăn.
+    \item \textbf{Order Module:} Là module lõi, xử lý toàn bộ quy trình đặt món của khách hàng và quản lý đơn hàng của nhà hàng.
+    \item \textbf{Transaction Module:} Tích hợp và xử lý các giao dịch với cổng thanh toán ZaloPay.
+\end{itemize}
+
+
+% ===================================================================
+% PHẦN BẮT ĐẦU HOÀN THIỆN
+% ===================================================================
+\section{Thiết kế chi tiết}
+\label{sec:detailed_design}
+
+\subsection{Thiết kế giao diện}
+\label{ssec:ui_design}
+Thiết kế giao diện của hệ thống tập trung vào sự đơn giản, trực quan và tối ưu hóa cho trải nghiệm trên thiết bị di động (Mobile-First), nhằm đảm bảo mọi đối tượng người dùng, đặc biệt là khách hàng, có thể thao tác một cách dễ dàng và nhanh chóng.
+
+\begin{itemize}
+    \item \textbf{Bố cục và Responsive:} Hệ thống áp dụng bố cục dạng lưới (grid-based layout) và các điểm ngắt (breakpoints) tiêu chuẩn của Material-UI để đảm bảo giao diện hiển thị tốt trên mọi kích thước màn hình, từ điện thoại di động (chiều rộng dưới 600px) đến máy tính để bàn màn hình lớn.
+    \item \textbf{Màu sắc:} Bảng màu được xây dựng dựa trên nhận diện thương hiệu, tạo cảm giác năng động và ngon miệng.
+        \begin{itemize}
+            \item \textbf{Màu chủ đạo (Primary Red):} \texttt{\#D3212D}, được sử dụng cho các thành phần chính như thanh điều hướng, tiêu đề, và các nút kêu gọi hành động (Call-to-Action) quan trọng.
+            \item \textbf{Màu nền (Background):} Sử dụng màu trắng ngà \texttt{\#FFF8F0} cho nền chính và màu trắng \texttt{\#FFFFFF} cho các khu vực nội dung để tạo sự tương phản và cảm giác sạch sẽ.
+            \item \textbf{Màu nhấn (Accent Colors):} Các màu chỉ thị trạng thái như xanh lá cây \texttt{\#4CAF50} cho thành công, đỏ \texttt{\#F44336} cho lỗi được sử dụng nhất quán để cung cấp phản hồi trực quan cho người dùng.
+        \end{itemize}
+    \item \textbf{Typography:} Hệ thống sử dụng phông chữ mặc định của Material-UI (Roboto) với các trọng số (weights) và kích thước được tùy chỉnh để đảm bảo tính dễ đọc và phân cấp thông tin rõ ràng.
+    \item \textbf{Thành phần (Components):} Các thành phần giao diện như nút bấm, thẻ (card), trường nhập liệu được thiết kế nhất quán với độ bo góc (border-radius) từ 8px đến 16px và hiệu ứng đổ bóng (box-shadow) tinh tế, tạo chiều sâu cho giao diện.
+\end{itemize}
+
+\subsection{Thiết kế lớp}
+\label{ssec:class_design}
+Phần này trình bày thiết kế chi tiết cho lớp, dưới đây là biểu đồ lớp của hệ thống
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.5]{Hinhve/Class Diagram/cd.drawio.png}
+    \caption{Biểu đồ lớp của hệ thống}
+    \label{fig:class_diagram}
+\end{figure}
+
+
+\subsection{Thiết kế cơ sở dữ liệu}
+\label{ssec:database_design}
+Hệ thống sử dụng hệ quản trị cơ sở dữ liệu quan hệ PostgreSQL. Biểu đồ thực thể liên kết (E-R Diagram) dưới đây mô tả các thực thể chính và mối quan hệ giữa chúng.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.12]{Hinhve/ERD/erd.png}
+    \caption{Sơ đồ thực thể liên kết của hệ thống}
+    \label{fig:erd}
+\end{figure}
+
+
+Dựa trên biểu đồ ERD, các bảng trong cơ sở dữ liệu PostgreSQL được thiết kế như sau (lược đồ đã được hiệu chỉnh để chính xác hơn với PostgreSQL):
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.6]{Hinhve/Database Des/db.png}
+    \caption{Cơ sở dữ liệu của hệ thống}
+    \label{fig:db_des}
+\end{figure}
+
+\subsection{Mô tả chi tiết các bảng}
+Phần này mô tả chi tiết cấu trúc của từng bảng trong cơ sở dữ liệu.
+
+\vspace{1cm} % Tạo khoảng cách
+
+Bảng `account` lưu trữ thông tin tài khoản của nhân viên và quản lý.
+\begin{table}[H]
+    \small % Cỡ chữ nhỏ hơn
+    \centering
+    \renewcommand{\arraystretch}{1.5}
+    \begin{tabular}{|c|>{\raggedright\arraybackslash}p{3.5cm}|>{\raggedright\arraybackslash}p{3cm}|p{5cm}|}
+        \hline
+        \textbf{STT} & \textbf{Tên thuộc tính} & \textbf{Kiểu dữ liệu} & \textbf{Ghi chú} \\
+        \hline
+        1 & account\_id & int & Khóa chính \\
+        \hline
+        2 & name & varchar(255) & Họ và tên của nhân viên/quản lý \\
+        \hline
+        3 & email & varchar(255) & Email đăng nhập, là duy nhất \\
+        \hline
+        4 & password & varchar(255) & Mật khẩu đã được mã hóa \\
+        \hline
+        5 & role & role\_type & Vai trò (Enum: 'Manager' hoặc 'Staff') \\
+        \hline
+        6 & phone & varchar(50) & Số điện thoại \\
+        \hline
+        7 & is\_active & bool & Trạng thái hoạt động của tài khoản \\
+        \hline
+        8 & refresh\_token & varchar(500) & Refresh token để duy trì phiên đăng nhập \\
+        \hline
+        9 & created\_at & date & Thời gian tạo tài khoản \\
+        \hline
+        10 & updated\_at & date & Thời gian cập nhật lần cuối \\
+        \hline
+        11 & deleted\_at & date & Thời gian xóa mềm \\
+        \hline
+    \end{tabular}
+    \caption{Mô tả chi tiết bảng `account`}
+    \label{tab:account_detail}
+\end{table}
+
+Bảng `dish` lưu trữ thông tin chi tiết về các món ăn.
+\begin{table}[H]
+    \small % Cỡ chữ nhỏ hơn
+    \centering
+    \renewcommand{\arraystretch}{1.5}
+    \begin{tabular}{|c|>{\raggedright\arraybackslash}p{3.5cm}|>{\raggedright\arraybackslash}p{3cm}|p{5cm}|}
+        \hline
+        \textbf{STT} & \textbf{Tên thuộc tính} & \textbf{Kiểu dữ liệu} & \textbf{Ghi chú} \\
+        \hline
+        1 & dish\_id & int & Khóa chính \\
+        \hline
+        2 & dish\_name & varchar(255) & Tên món ăn \\
+        \hline
+        3 & price & int & Giá món ăn \\
+        \hline
+        4 & description & text & Mô tả chi tiết món ăn \\
+        \hline
+        5 & image\_name & varchar(255) & Tên file hình ảnh của món ăn \\
+        \hline
+        6 & status & dish\_status & Trạng thái (Enum: 'Available', 'Unavailable') \\
+        \hline
+        7 & options & text & Các tùy chọn thêm cho món (VD: cay, ít ngọt) \\
+        \hline
+        8 & category & dish\_category & Loại món ăn (Enum: 'Món chính', 'Tráng miệng') \\
+        \hline
+        9 & created\_at & date & Thời gian tạo món ăn \\
+        \hline
+        10 & updated\_at & date & Thời gian cập nhật lần cuối \\
+        \hline
+        11 & deleted\_at & date & Thời gian xóa mềm \\
+        \hline
+    \end{tabular}
+    \caption{Mô tả chi tiết bảng `dish`}
+    \label{tab:dish_detail}
+\end{table}
+
+Bảng `table` lưu trữ thông tin về các bàn ăn trong nhà hàng.
+\begin{table}[H]
+    \small % Cỡ chữ nhỏ hơn
+    \centering
+    \renewcommand{\arraystretch}{1.5}
+    \begin{tabular}{|c|>{\raggedright\arraybackslash}p{3cm}|>{\raggedright\arraybackslash}p{3.5cm}|p{5cm}|}
+        \hline
+        \textbf{STT} & \textbf{Tên thuộc tính} & \textbf{Kiểu dữ liệu} & \textbf{Ghi chú} \\
+        \hline
+        1 & table\_id & int & Khóa chính \\
+        \hline
+        2 & table\_name & varchar(255) & Tên/số hiệu bàn, là duy nhất \\
+        \hline
+        3 & payment\_status & table\_payment\_status & Trạng thái thanh toán của bàn \\
+        \hline
+        4 & capacity & int & Sức chứa của bàn \\
+        \hline
+        5 & status & table\_status & Trạng thái của bàn (Enum: 'Trống', 'Có khách') \\
+        \hline
+        6 & created\_at & date & Thời gian tạo bàn \\
+        \hline
+        7 & updated\_at & date & Thời gian cập nhật lần cuối \\
+        \hline
+        8 & deleted\_at & date & Thời gian xóa mềm \\
+        \hline
+    \end{tabular}
+    \caption{Mô tả chi tiết bảng `table`}
+    \label{tab:table_detail}
+\end{table}
+
+Bảng `order` lưu trữ thông tin về các đơn hàng của khách.
+\begin{table}[H]
+    \small % Cỡ chữ nhỏ hơn
+    \centering
+    \renewcommand{\arraystretch}{1.5}
+    \begin{tabular}{|c|>{\raggedright\arraybackslash}p{3.5cm}|>{\raggedright\arraybackslash}p{3cm}|p{5cm}|}
+        \hline
+        \textbf{STT} & \textbf{Tên thuộc tính} & \textbf{Kiểu dữ liệu} & \textbf{Ghi chú} \\
+        \hline
+        1 & order\_id & int & Khóa chính \\
+        \hline
+        2 & options & text & Ghi chú chung cho cả đơn hàng \\
+        \hline
+        3 & status & order\_status & Trạng thái đơn hàng \\
+        \hline
+        4 & total\_order & int & Tổng giá trị đơn hàng \\
+        \hline
+        5 & guest\_id & int & Khóa ngoại, tham chiếu đến bảng `guest` \\
+        \hline
+        6 & table\_id & int & Khóa ngoại, tham chiếu đến bảng `table` \\
+        \hline
+        7 & order\_handler\_id & int & Khóa ngoại, tham chiếu đến `account` (người xử lý) \\
+        \hline
+        8 & created\_at & date & Thời gian tạo đơn hàng \\
+        \hline
+        9 & updated\_at & date & Thời gian cập nhật lần cuối \\
+        \hline
+        10 & deleted\_at & date & Thời gian xóa mềm \\
+        \hline
+    \end{tabular}
+    \caption{Mô tả chi tiết bảng `order`}
+    \label{tab:order_detail}
+\end{table}
+
+Bảng `guest` lưu trữ thông tin phiên tạm thời của khách hàng tại bàn.
+\begin{table}[H]
+    \small % Cỡ chữ nhỏ hơn
+    \centering
+    \renewcommand{\arraystretch}{1.5}
+    \begin{tabular}{|c|>{\raggedright\arraybackslash}p{3.5cm}|>{\raggedright\arraybackslash}p{3cm}|p{5cm}|}
+        \hline
+        \textbf{STT} & \textbf{Tên thuộc tính} & \textbf{Kiểu dữ liệu} & \textbf{Ghi chú} \\
+        \hline
+        1 & guest\_id & int & Khóa chính \\
+        \hline
+        2 & guest\_name & varchar(255) & Tên khách hàng (tùy chọn) \\
+        \hline
+        3 & refresh\_token & varchar(500) & Refresh token để duy trì phiên của khách \\
+        \hline
+        4 & table\_id & int & Khóa ngoại, tham chiếu đến bàn khách đang ngồi \\
+        \hline
+        5 & cart\_id & int & Khóa ngoại, tham chiếu đến giỏ hàng của khách \\
+        \hline
+    \end{tabular}
+    \caption{Mô tả chi tiết bảng `guest`}
+    \label{tab:guest_detail}
+\end{table}
+
+Bảng `cart` và `cart\_item` cùng nhau quản lý giỏ hàng của khách.
+\begin{table}[H]
+    \small % Cỡ chữ nhỏ hơn
+    \centering
+    \renewcommand{\arraystretch}{1.5}
+    \begin{tabular}{|c|>{\raggedright\arraybackslash}p{3.5cm}|>{\raggedright\arraybackslash}p{3cm}|p{5cm}|}
+        \hline
+        \textbf{STT} & \textbf{Tên thuộc tính} & \textbf{Kiểu dữ liệu} & \textbf{Ghi chú} \\
+        \hline
+        1 & cart\_id & int & Khóa chính \\
+        \hline
+        2 & total\_cart & int & Tổng giá trị các món trong giỏ hàng \\
+        \hline
+    \end{tabular}
+    \caption{Mô tả chi tiết bảng `cart`}
+    \label{tab:cart_detail}
+\end{table}
+
+\begin{table}[H]
+    \small % Cỡ chữ nhỏ hơn
+    \centering
+    \renewcommand{\arraystretch}{1.5}
+    \begin{tabular}{|c|>{\raggedright\arraybackslash}p{3.5cm}|>{\raggedright\arraybackslash}p{3cm}|p{5cm}|}
+        \hline
+        \textbf{STT} & \textbf{Tên thuộc tính} & \textbf{Kiểu dữ liệu} & \textbf{Ghi chú} \\
+        \hline
+        1 & cart\_item\_id & int & (Không dùng làm khóa chính) \\
+        \hline
+        2 & cart\_id & int & Khóa chính kết hợp, khóa ngoại đến `cart` \\
+        \hline
+        3 & dish\_id & int & Khóa chính kết hợp, khóa ngoại đến `dish` \\
+        \hline
+        4 & quantity & int & Số lượng của món ăn trong giỏ hàng \\
+        \hline
+        5 & total\_cart\_item & int & Tổng giá trị của mục này (số lượng * đơn giá) \\
+        \hline
+    \end{tabular}
+    \caption{Mô tả chi tiết bảng `cart\_item`}
+    \label{tab:cart_item_detail}
+\end{table}
+
+
+Bảng `transaction` lưu trữ lịch sử các giao dịch thanh toán qua ZaloPay.
+\begin{table}[H]
+    \small % Cỡ chữ nhỏ hơn
+    \centering
+    \renewcommand{\arraystretch}{1.5}
+    \begin{tabular}{|c|>{\raggedright\arraybackslash}p{3.5cm}|>{\raggedright\arraybackslash}p{3cm}|p{5cm}|}
+        \hline
+        \textbf{STT} & \textbf{Tên thuộc tính} & \textbf{Kiểu dữ liệu} & \textbf{Ghi chú} \\
+        \hline
+        1 & transaction\_id & varchar(100) & Khóa chính, mã giao dịch của hệ thống \\
+        \hline
+        2 & id\_zalopay & varchar(100) & Mã giao dịch từ ZaloPay \\
+        \hline
+        3 & transaction\_date & bigint & Thời gian giao dịch (timestamp) \\
+        \hline
+        4 & amount\_in & bigint & Số tiền nhận vào \\
+        \hline
+        5 & amount\_out & bigint & Số tiền chi ra \\
+        \hline
+        6 & accumulated & bigint & Số dư lũy kế \\
+        \hline
+        7 & table\_id & int & Khóa ngoại, tham chiếu đến bàn đã thanh toán \\
+        \hline
+        8 & created\_at & date & Thời gian ghi nhận giao dịch \\
+        \hline
+    \end{tabular}
+    \caption{Mô tả chi tiết bảng `transaction`}
+    \label{tab:transaction_detail}
+\end{table}
+
+\section{Xây dựng ứng dụng}
+\label{sec:implementation}
+
+\subsection{Thư viện và công cụ sử dụng}
+Bảng dưới đây liệt kê các công cụ, thư viện và nền tảng chính được sử dụng trong quá trình phát triển dự án, dựa trên thông tin tổng quan đã được cung cấp.
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.3}
+\label{tab:tools_and_libraries}
+\begin{tabular}{|p{3cm}|p{4cm}|p{2cm}|}
+\hline
+\textbf{Mục đích} & \textbf{Công cụ / Thư viện} & \textbf{Phiên bản} \\
+\hline
+\multicolumn{3}{|l|}{\textbf{Frontend}} \\
+\hline
+Framework & React & 18.3.1 \\
+Build Tool & Vite & 5.3.1 \\
+Routing & React Router DOM & 6.24.0 \\
+UI Components & Material-UI & 7.1.0 \\
+UI Components (Bổ sung) & Ant Design & 5.19.0 \\
+HTTP Client & Axios & 1.7.2 \\
+\hline
+\multicolumn{3}{|l|}{\textbf{Backend}} \\
+\hline
+Runtime Environment & Node.js & 20.17.0 \\
+Framework & NestJS & 11.0.5 \\
+CSDL & PostgreSQL & 17.x \\
+\hline
+\multicolumn{3}{|l|}{\textbf{Công cụ chung}} \\
+\hline
+IDE & Visual Studio Code & 1.8x \\
+Version Control & Git & 2.44.0 \\
+API Testing & Postman & 11.51.6 \\
+\hline
+\end{tabular}
+\caption{Danh sách thư viện và công cụ sử dụng}
+\end{table}
+
+\subsection{Kết quả đạt được}
+Sản phẩm của đồ án là một ứng dụng web hoàn chỉnh, bao gồm hai phần chính: (1) Giao diện cho khách hàng (Guest) để đặt món và thanh toán; và (2) Giao diện quản trị (Dashboard) cho nhân viên và quản lý nhà hàng. Toàn bộ mã nguồn được lưu trữ trên nền tảng Git.
+
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.31]{Hinhve/Ảnh minh họa/quản lý đơn hàng.png}
+    \caption{Giao diện quản lý đơn hàng cho nhân viên/quản lý}
+    \label{fig:order_management}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.42]{Hinhve/Ảnh minh họa/thực đơn.jpg}
+    \caption{Màn hình thực đơn của khách}
+    \label{fig:menu_screen}
+\end{figure}
+
+
+\section{Kiểm thử chức năng}
+\label{sec:testing}
+% (Giữ lại đoạn giới thiệu và 4 bảng đầu tiên tôi đã viết ở lần trước)
+% ...
+Dưới đây là các bảng kiểm thử chức năng chi tiết cho từng use case của hệ thống.
+
+%========================= UC01 -> UC04 =========================
+% (Bạn có thể giữ lại 4 bảng tôi đã tạo ở lần trước ở đây,
+% hoặc thay thế bằng các phiên bản chi tiết hơn dưới đây nếu muốn)
+
+%========================= UC01: Đăng nhập =========================
+\subsection{Kiểm thử Use Case UC01: Đăng nhập}
+\begin{table}[H]
+    \small
+    \centering
+    \renewcommand{\arraystretch}{1.5}
+    \begin{tabular}{|c|p{3cm}|p{4cm}|p{2.5cm}|c|} \hline
+    \textbf{STT} & \textbf{Input} & \textbf{Output (Mong đợi)} & \textbf{Exception} & \textbf{Kết quả} \\ \hline
+    1 & Email: `manager@email.com` \newline Mật khẩu: `12345678` & Thông báo đăng nhập thành công. Chuyển hướng đến trang Dashboard. & Không xử lý & OK \\ \hline
+    2 & Email: `manager@email.com` \newline Mật khẩu: (để trống) & Thông báo: "Vui lòng nhập mật khẩu." & Xử lý chuẩn & OK \\ \hline
+    3 & Email: (để trống) \newline Mật khẩu: `12345678` & Thông báo: "Vui lòng nhập email." & Xử lý chuẩn & OK \\ \hline
+    4 & Email: `manager@email.com` \newline Mật khẩu: `123456789` & Thông báo: "Sai thông tin tài khoản hoặc mật khẩu." & Xử lý chuẩn & OK \\ \hline
+    \end{tabular}
+    \caption{Bảng kiểm thử cho Use Case "Đăng nhập"}
+\end{table}
+
+%========================= UC02: Đăng ký =========================
+\subsection{Kiểm thử Use Case UC02: Đăng ký}
+\begin{table}[H]
+    \small
+    \centering
+    \renewcommand{\arraystretch}{1.5}
+    \begin{tabular}{|c|p{3cm}|p{4cm}|p{2.5cm}|c|} \hline
+    \textbf{STT} & \textbf{Input} & \textbf{Output (Mong đợi)} & \textbf{Exception} & \textbf{Kết quả} \\ \hline
+    1 & Nhập đầy đủ và hợp lệ các thông tin (tên, email, mật khẩu, vai trò) & Thông báo: "Tạo tài khoản thành công". Tài khoản mới xuất hiện trong danh sách. & Không xử lý & OK \\ \hline
+    2 & Email đã tồn tại trong hệ thống & Thông báo: "Email này đã được sử dụng." & Xử lý chuẩn & OK \\ \hline
+    3 & Mật khẩu và mật khẩu xác nhận không khớp & Thông báo: "Mật khẩu xác nhận không khớp." & Xử lý chuẩn & OK \\ \hline
+    4 & Để trống trường bắt buộc (ví dụ: email) & Thông báo: "Vui lòng điền đầy đủ thông tin bắt buộc." & Xử lý chuẩn & OK \\ \hline
+    \end{tabular}
+    \caption{Bảng kiểm thử cho Use Case "Đăng ký"}
+\end{table}
+
+%========================= UC03: Đăng xuất =========================
+\subsection{Kiểm thử Use Case UC03: Đăng xuất}
+\begin{table}[H]
+    \small
+    \centering
+    \renewcommand{\arraystretch}{1.5}
+    \begin{tabular}{|c|p{3cm}|p{4cm}|p{2.5cm}|c|} \hline
+    \textbf{STT} & \textbf{Input} & \textbf{Output (Mong đợi)} & \textbf{Exception} & \textbf{Kết quả} \\ \hline
+    1 & Người dùng (đã đăng nhập) nhấn nút "Đăng xuất" & Hệ thống xóa phiên đăng nhập, chuyển hướng người dùng về trang Đăng nhập. & Không xử lý & OK \\ \hline
+    \end{tabular}
+    \caption{Bảng kiểm thử cho Use Case "Đăng xuất"}
+\end{table}
+
+%========================= UC04: Cập nhật thông tin cá nhân =========================
+\subsection{Kiểm thử Use Case UC04: Cập nhật thông tin cá nhân}
+\begin{table}[H]
+    \small
+    \centering
+    \renewcommand{\arraystretch}{1.5}
+    \begin{tabular}{|c|p{3cm}|p{4cm}|p{2.5cm}|c|} \hline
+    \textbf{STT} & \textbf{Input} & \textbf{Output (Mong đợi)} & \textbf{Exception} & \textbf{Kết quả} \\ \hline
+    1 & Thay đổi "Họ và tên" và "Số điện thoại" với dữ liệu hợp lệ. & Thông báo: "Cập nhật thành công". Thông tin mới được hiển thị. & Không xử lý & OK \\ \hline
+    \end{tabular}
+    \caption{Bảng kiểm thử cho Use Case "Cập nhật thông tin cá nhân"}
+\end{table}
+
+%========================= UC05: Xem thông tin doanh số =========================
+\subsection{Kiểm thử Use Case UC05: Xem thông tin doanh số}
+\begin{table}[H]
+    \small
+    \centering
+    \renewcommand{\arraystretch}{1.5}
+    \begin{tabular}{|c|p{3cm}|p{4cm}|p{2.5cm}|c|} \hline
+    \textbf{STT} & \textbf{Input} & \textbf{Output (Mong đợi)} & \textbf{Exception} & \textbf{Kết quả} \\ \hline
+    1 & Truy cập trang Dashboard/Báo cáo. & Hiển thị các biểu đồ, số liệu về doanh thu theo ngày/tuần/tháng. & Không xử lý & OK \\ \hline
+    \end{tabular}
+    \caption{Bảng kiểm thử cho Use Case "Xem thông tin doanh số"}
+\end{table}
+
+%========================= UC06: Xem các giao dịch thành công =========================
+\subsection{Kiểm thử Use Case UC06: Xem các giao dịch thành công}
+\begin{table}[H]
+    \small
+    \centering
+    \renewcommand{\arraystretch}{1.5}
+    \begin{tabular}{|c|p{3cm}|p{4cm}|p{2.5cm}|c|} \hline
+    \textbf{STT} & \textbf{Input} & \textbf{Output (Mong đợi)} & \textbf{Exception} & \textbf{Kết quả} \\ \hline
+    1 & Truy cập trang quản lý Giao dịch. & Hiển thị danh sách các giao dịch đã thanh toán thành công qua ZaloPay, sắp xếp theo thời gian mới nhất. & Không xử lý & OK \\ \hline
+    \end{tabular}
+    \caption{Bảng kiểm thử cho Use Case "Xem các giao dịch thành công"}
+\end{table}
+
+%========================= UC07: Xem danh sách đơn hàng =========================
+\subsection{Kiểm thử Use Case UC07: Xem danh sách đơn hàng}
+\begin{table}[H]
+    \small
+    \centering
+    \renewcommand{\arraystretch}{1.5}
+    \begin{tabular}{|c|p{3cm}|p{4cm}|p{2.5cm}|c|} \hline
+    \textbf{STT} & \textbf{Input} & \textbf{Output (Mong đợi)} & \textbf{Exception} & \textbf{Kết quả} \\ \hline
+    1 & Truy cập trang quản lý Đơn hàng. & Hiển thị danh sách tất cả các đơn hàng với các thông tin cơ bản (Mã đơn, Bàn, Tổng tiền, Trạng thái). & Không xử lý & OK \\ \hline
+    2 & Lọc đơn hàng theo trạng thái (ví dụ: "Chờ xác nhận"). & Danh sách được cập nhật, chỉ hiển thị các đơn hàng có trạng thái "Chờ xác nhận". & Không xử lý & OK \\ \hline
+    \end{tabular}
+    \caption{Bảng kiểm thử cho Use Case "Xem danh sách đơn hàng"}
+\end{table}
+
+%========================= UC08: Xử lý đơn hàng =========================
+\subsection{Kiểm thử Use Case UC08: Xử lý đơn hàng}
+\begin{table}[H]
+    \small
+    \centering
+    \renewcommand{\arraystretch}{1.5}
+    \begin{tabular}{|c|p{3cm}|p{4cm}|p{2.5cm}|c|} \hline
+    \textbf{STT} & \textbf{Input} & \textbf{Output (Mong đợi)} & \textbf{Exception} & \textbf{Kết quả} \\ \hline
+    1 & Nhấn "Xác nhận" trên đơn hàng "Chờ xác nhận". & Trạng thái đơn hàng chuyển thành "Đang xử lý". & Không xử lý & OK \\ \hline
+    2 & Nhấn "Hoàn thành" trên đơn hàng "Đang xử lý". & Trạng thái đơn hàng chuyển thành "Hoàn thành". & Không xử lý & OK \\ \hline
+    \end{tabular}
+    \caption{Bảng kiểm thử cho Use Case "Xử lý đơn hàng"}
+\end{table}
+
+%========================= UC09: Xem chi tiết đơn hàng =========================
+\subsection{Kiểm thử Use Case UC09: Xem chi tiết đơn hàng}
+\begin{table}[H]
+    \small
+    \centering
+    \renewcommand{\arraystretch}{1.5}
+    \begin{tabular}{|c|p{3cm}|p{4cm}|p{2.5cm}|c|} \hline
+    \textbf{STT} & \textbf{Input} & \textbf{Output (Mong đợi)} & \textbf{Exception} & \textbf{Kết quả} \\ \hline
+    1 & Nhấn vào một đơn hàng trong danh sách. & Hiển thị pop-up/trang chi tiết, bao gồm danh sách các món ăn, số lượng, giá, và ghi chú của đơn hàng đó. & Không xử lý & OK \\ \hline
+    \end{tabular}
+    \caption{Bảng kiểm thử cho Use Case "Xem chi tiết đơn hàng"}
+\end{table}
+
+%========================= UC10: Tạo bàn ăn =========================
+\subsection{Kiểm thử Use Case UC10: Tạo bàn ăn}
+\begin{table}[H]
+    \small
+    \centering
+    \renewcommand{\arraystretch}{1.5}
+    \begin{tabular}{|c|p{3cm}|p{4cm}|p{2.5cm}|c|} \hline
+    \textbf{STT} & \textbf{Input} & \textbf{Output (Mong đợi)} & \textbf{Exception} & \textbf{Kết quả} \\ \hline
+    1 & Nhập tên bàn "Bàn 10", sức chứa "4". & Thông báo "Tạo bàn thành công". Bàn mới xuất hiện trong danh sách. Mã QR được tạo cho bàn. & Không xử lý & OK \\ \hline
+    2 & Nhập tên bàn đã tồn tại (ví dụ: "Bàn 1"). & Thông báo: "Tên bàn đã tồn tại." & Xử lý chuẩn & OK \\ \hline
+    \end{tabular}
+    \caption{Bảng kiểm thử cho Use Case "Tạo bàn ăn"}
+\end{table}
+
+%========================= UC11: Xem danh sách bàn ăn =========================
+\subsection{Kiểm thử Use Case UC11: Xem danh sách bàn ăn}
+\begin{table}[H]
+    \small
+    \centering
+    \renewcommand{\arraystretch}{1.5}
+    \begin{tabular}{|c|p{3cm}|p{4cm}|p{2.5cm}|c|} \hline
+    \textbf{STT} & \textbf{Input} & \textbf{Output (Mong đợi)} & \textbf{Exception} & \textbf{Kết quả} \\ \hline
+    1 & Truy cập trang quản lý Bàn ăn. & Hiển thị danh sách tất cả các bàn với tên, trạng thái và mã QR tương ứng. & Không xử lý & OK \\ \hline
+    \end{tabular}
+    \caption{Bảng kiểm thử cho Use Case "Xem danh sách bàn ăn"}
+\end{table}
+
+%========================= UC12: Sửa thông tin bàn ăn =========================
+\subsection{Kiểm thử Use Case UC12: Sửa thông tin bàn ăn}
+\begin{table}[H]
+    \small
+    \centering
+    \renewcommand{\arraystretch}{1.5}
+    \begin{tabular}{|c|p{3cm}|p{4cm}|p{2.5cm}|c|} \hline
+    \textbf{STT} & \textbf{Input} & \textbf{Output (Mong đợi)} & \textbf{Exception} & \textbf{Kết quả} \\ \hline
+    1 & Chọn một bàn, thay đổi sức chứa từ "4" thành "6". & Thông báo "Cập nhật thành công". Thông tin mới được hiển thị. & Không xử lý & OK \\ \hline
+    2 & Cố gắng đổi tên bàn thành một tên đã tồn tại. & Thông báo: "Tên bàn đã tồn tại." & Xử lý chuẩn & OK \\ \hline
+    \end{tabular}
+    \caption{Bảng kiểm thử cho Use Case "Sửa thông tin bàn ăn"}
+\end{table}
+
+%========================= UC13: Xóa bàn ăn =========================
+\subsection{Kiểm thử Use Case UC13: Xóa bàn ăn}
+\begin{table}[H]
+    \small
+    \centering
+    \renewcommand{\arraystretch}{1.5}
+    \begin{tabular}{|c|p{3cm}|p{4cm}|p{2.5cm}|c|} \hline
+    \textbf{STT} & \textbf{Input} & \textbf{Output (Mong đợi)} & \textbf{Exception} & \textbf{Kết quả} \\ \hline
+    1 & Nhấn nút "Xóa" trên một bàn và xác nhận. & Thông báo "Xóa bàn thành công". Bàn đó biến mất khỏi danh sách. & Không xử lý & OK \\ \hline
+    \end{tabular}
+    \caption{Bảng kiểm thử cho Use Case "Xóa bàn ăn"}
+\end{table}
+
+%========================= UC14: Tạo món ăn =========================
+\subsection{Kiểm thử Use Case UC14: Tạo món ăn}
+\begin{table}[H]
+    \small
+    \centering
+    \renewcommand{\arraystretch}{1.5}
+    \begin{tabular}{|c|p{3cm}|p{4cm}|p{2.5cm}|c|} \hline
+    \textbf{STT} & \textbf{Input} & \textbf{Output (Mong đợi)} & \textbf{Exception} & \textbf{Kết quả} \\ \hline
+    1 & Nhập đầy đủ thông tin hợp lệ cho món ăn mới. & Thông báo "Tạo món thành công". Món ăn mới xuất hiện trong thực đơn. & Không xử lý & OK \\ \hline
+    2 & Để trống tên món hoặc giá. & Thông báo: "Vui lòng điền tên và giá món ăn." & Xử lý chuẩn & OK \\ \hline
+    3 & Nhập giá không phải là số. & Thông báo: "Giá phải là một con số." & Xử lý chuẩn & OK \\ \hline
+    \end{tabular}
+    \caption{Bảng kiểm thử cho Use Case "Tạo món ăn"}
+\end{table}
+
+%========================= UC15: Xem danh sách món =========================
+\subsection{Kiểm thử Use Case UC15: Xem danh sách món}
+\begin{table}[H]
+    \small
+    \centering
+    \renewcommand{\arraystretch}{1.5}
+    \begin{tabular}{|c|p{3cm}|p{4cm}|p{2.5cm}|c|} \hline
+    \textbf{STT} & \textbf{Input} & \textbf{Output (Mong đợi)} & \textbf{Exception} & \textbf{Kết quả} \\ \hline
+    1 & Truy cập trang quản lý Thực đơn. & Hiển thị danh sách tất cả các món ăn theo từng danh mục. & Không xử lý & OK \\ \hline
+    \end{tabular}
+    \caption{Bảng kiểm thử cho Use Case "Xem danh sách món"}
+\end{table}
+
+%========================= UC16: Sửa thông tin món ăn =========================
+\subsection{Kiểm thử Use Case UC16: Sửa thông tin món ăn}
+\begin{table}[H]
+    \small
+    \centering
+    \renewcommand{\arraystretch}{1.5}
+    \begin{tabular}{|c|p{3cm}|p{4cm}|p{2.5cm}|c|} \hline
+    \textbf{STT} & \textbf{Input} & \textbf{Output (Mong đợi)} & \textbf{Exception} & \textbf{Kết quả} \\ \hline
+    1 & Chọn một món ăn, thay đổi giá và mô tả. & Thông báo "Cập nhật thành công". Thông tin mới được hiển thị. & Không xử lý & OK \\ \hline
+    2 & Xóa giá của một món ăn (để trống). & Thông báo: "Giá không được để trống." & Xử lý chuẩn & OK \\ \hline
+    \end{tabular}
+    \caption{Bảng kiểm thử cho Use Case "Sửa thông tin món ăn"}
+\end{table}
+
+%========================= UC17: Xóa món ăn =========================
+\subsection{Kiểm thử Use Case UC17: Xóa món ăn}
+\begin{table}[H]
+    \small
+    \centering
+    \renewcommand{\arraystretch}{1.5}
+    \begin{tabular}{|c|p{3cm}|p{4cm}|p{2.5cm}|c|} \hline
+    \textbf{STT} & \textbf{Input} & \textbf{Output (Mong đợi)} & \textbf{Exception} & \textbf{Kết quả} \\ \hline
+    1 & Nhấn nút "Xóa" trên một món ăn và xác nhận. & Thông báo "Xóa món thành công". Món ăn biến mất khỏi thực đơn. & Không xử lý & OK \\ \hline
+    \end{tabular}
+    \caption{Bảng kiểm thử cho Use Case "Xóa món ăn"}
+\end{table}
+
+%========================= UC18: Xem danh sách nhân viên =========================
+\subsection{Kiểm thử Use Case UC18: Xem danh sách nhân viên}
+\begin{table}[H]
+    \small
+    \centering
+    \renewcommand{\arraystretch}{1.5}
+    \begin{tabular}{|c|p{3cm}|p{4cm}|p{2.5cm}|c|} \hline
+    \textbf{STT} & \textbf{Input} & \textbf{Output (Mong đợi)} & \textbf{Exception} & \textbf{Kết quả} \\ \hline
+    1 & Quản lý truy cập trang Quản lý nhân viên. & Hiển thị danh sách các tài khoản nhân viên. & Không xử lý & OK \\ \hline
+    \end{tabular}
+    \caption{Bảng kiểm thử cho Use Case "Xem danh sách nhân viên"}
+\end{table}
+
+%========================= UC19: Xóa nhân viên =========================
+\subsection{Kiểm thử Use Case UC19: Xóa nhân viên}
+\begin{table}[H]
+    \small
+    \centering
+    \renewcommand{\arraystretch}{1.5}
+    \begin{tabular}{|c|p{3cm}|p{4cm}|p{2.5cm}|c|} \hline
+    \textbf{STT} & \textbf{Input} & \textbf{Output (Mong đợi)} & \textbf{Exception} & \textbf{Kết quả} \\ \hline
+    1 & Quản lý nhấn "Xóa" trên một tài khoản nhân viên và xác nhận. & Thông báo "Xóa nhân viên thành công". Nhân viên đó biến mất khỏi danh sách. & Không xử lý & OK \\ \hline
+    \end{tabular}
+    \caption{Bảng kiểm thử cho Use Case "Xóa nhân viên"}
+\end{table}
+
+%========================= UC20: Thêm món vào giỏ hàng =========================
+\subsection{Kiểm thử Use Case UC20: Thêm món vào giỏ hàng}
+\begin{table}[H]
+    \small
+    \centering
+    \renewcommand{\arraystretch}{1.5}
+    \begin{tabular}{|c|p{3cm}|p{4cm}|p{2.5cm}|c|} \hline
+    \textbf{STT} & \textbf{Input} & \textbf{Output (Mong đợi)} & \textbf{Exception} & \textbf{Kết quả} \\ \hline
+    1 & Chọn món "Gà rán", số lượng: 2. & Món ăn được thêm vào giỏ hàng, tổng tiền giỏ hàng được cập nhật. & Không xử lý & OK \\ \hline
+    \end{tabular}
+    \caption{Bảng kiểm thử cho Use Case "Thêm món vào giỏ hàng"}
+\end{table}
+
+%========================= UC21: Xem thông tin giỏ hàng =========================
+\subsection{Kiểm thử Use Case UC21: Xem thông tin giỏ hàng}
+\begin{table}[H]
+    \small
+    \centering
+    \renewcommand{\arraystretch}{1.5}
+    \begin{tabular}{|c|p{3cm}|p{4cm}|p{2.5cm}|c|} \hline
+    \textbf{STT} & \textbf{Input} & \textbf{Output (Mong đợi)} & \textbf{Exception} & \textbf{Kết quả} \\ \hline
+    1 & Nhấn vào biểu tượng giỏ hàng. & Hiển thị pop-up/trang giỏ hàng với danh sách các món đã chọn, số lượng và tổng tiền. & Không xử lý & OK \\ \hline
+    \end{tabular}
+    \caption{Bảng kiểm thử cho Use Case "Xem thông tin giỏ hàng"}
+\end{table}
+
+%========================= UC22: Cập nhật thông tin giỏ hàng =========================
+\subsection{Kiểm thử Use Case UC22: Cập nhật thông tin giỏ hàng}
+\begin{table}[H]
+    \small
+    \centering
+    \renewcommand{\arraystretch}{1.5}
+    \begin{tabular}{|c|p{3cm}|p{4cm}|p{2.5cm}|c|} \hline
+    \textbf{STT} & \textbf{Input} & \textbf{Output (Mong đợi)} & \textbf{Exception} & \textbf{Kết quả} \\ \hline
+    1 & Trong giỏ hàng, tăng số lượng món "Gà rán" từ 2 lên 3. & Số lượng và tổng tiền của món đó được cập nhật, tổng tiền giỏ hàng cũng được cập nhật. & Không xử lý & OK \\ \hline
+    2 & Giảm số lượng món về 0. & Món ăn đó bị xóa khỏi giỏ hàng. & Xử lý chuẩn & OK \\ \hline
+    \end{tabular}
+    \caption{Bảng kiểm thử cho Use Case "Cập nhật thông tin giỏ hàng"}
+\end{table}
+
+%========================= UC23: Xóa món trong giỏ hàng =========================
+\subsection{Kiểm thử Use Case UC23: Xóa món trong giỏ hàng}
+\begin{table}[H]
+    \small
+    \centering
+    \renewcommand{\arraystretch}{1.5}
+    \begin{tabular}{|c|p{3cm}|p{4cm}|p{2.5cm}|c|} \hline
+    \textbf{STT} & \textbf{Input} & \textbf{Output (Mong đợi)} & \textbf{Exception} & \textbf{Kết quả} \\ \hline
+    1 & Nhấn nút xóa bên cạnh một món ăn trong giỏ hàng. & Món ăn đó bị xóa khỏi giỏ hàng. Tổng tiền được cập nhật lại. & Không xử lý & OK \\ \hline
+    \end{tabular}
+    \caption{Bảng kiểm thử cho Use Case "Xóa món trong giỏ hàng"}
+\end{table}
+
+%========================= UC24: Quét QR Code =========================
+\subsection{Kiểm thử Use Case UC24: Quét QR Code}
+\begin{table}[H]
+    \small
+    \centering
+    \renewcommand{\arraystretch}{1.5}
+    \begin{tabular}{|c|p{3cm}|p{4cm}|p{2.5cm}|c|} \hline
+    \textbf{STT} & \textbf{Input} & \textbf{Output (Mong đợi)} & \textbf{Exception} & \textbf{Kết quả} \\ \hline
+    1 & Khách hàng quét mã QR hợp lệ của "Bàn 1". \newline Nhập tên "Nguyễn Văn A". & Chuyển đến trang thực đơn của nhà hàng, hệ thống ghi nhận phiên làm việc cho khách "Nguyễn Văn A" tại "Bàn 1". & Không xử lý & OK \\ \hline
+    2 & Không nhập tên khách hàng. & Hiển thị thông báo "Vui lòng nhập tên của bạn." & Xử lý chuẩn & OK \\ \hline
+    \end{tabular}
+    \caption{Bảng kiểm thử cho Use Case "Quét QR Code"}
+\end{table}
+
+%========================= UC25: Thanh toán =========================
+\subsection{Kiểm thử Use Case UC25: Thanh toán}
+\begin{table}[H]
+    \small
+    \centering
+    \renewcommand{\arraystretch}{1.5}
+    \begin{tabular}{|c|p{3cm}|p{4cm}|p{2.5cm}|c|} \hline
+    \textbf{STT} & \textbf{Input} & \textbf{Output (Mong đợi)} & \textbf{Exception} & \textbf{Kết quả} \\ \hline
+    1 & Giỏ hàng có sản phẩm, nhấn "Thanh toán" và xác nhận giao dịch trên ZaloPay. & Hiển thị trang "Đặt hàng thành công". Đơn hàng được tạo với trạng thái "Chờ xác nhận". & Không xử lý & OK \\ \hline
+    \end{tabular}
+    \caption{Bảng kiểm thử cho Use Case "Thanh toán"}
+\end{table}
+
+\section{Triển khai}
+\label{sec:deployment}
+Giai đoạn triển khai đưa ứng dụng từ môi trường phát triển cục bộ lên một máy chủ hoạt động thực tế, cho phép người dùng cuối có thể truy cập và sử dụng thông qua Internet. Quá trình này đòi hỏi việc cấu hình một môi trường máy chủ ổn định, bảo mật và có khả năng đáp ứng được lượng truy cập dự kiến.
+
+\subsection{Mô hình và Môi trường triển khai}
+Hệ thống được triển khai theo mô hình tập trung trên một máy chủ ảo (Virtual Private Server - VPS), nơi cả backend, frontend và web server đều được cấu hình và vận hành.
+
+\subsubsection{Cấu hình máy chủ}
+Hệ thống được triển khai trên một máy chủ ảo (VPS) từ nhà cung cấp DigitalOcean với cấu hình chi tiết như sau:
+\begin{itemize}
+    \item \textbf{Bộ nhớ:} 4 GB
+    \item \textbf{CPU:} 2 Intel vCPUs
+    \item \textbf{Ổ cứng (Disk):} 120 GB SSD
+    \item \textbf{Vị trí (Datacenter):} Singapore (SGP1)
+    \item \textbf{Hệ điều hành:} Ubuntu 22.04 (LTS) x64. Đây là phiên bản có hỗ trợ dài hạn, đảm bảo sự ổn định và nhận được các bản cập nhật bảo mật thường xuyên, rất phù hợp cho một môi trường production.
+\end{itemize}
+
+\subsubsection{Cấu hình cơ sở dữ liệu}
+Để đảm bảo tính sẵn sàng cao, an toàn và giảm tải công việc quản trị, cơ sở dữ liệu của hệ thống sử dụng dịch vụ DigitalOcean Managed PostgreSQL. Việc sử dụng dịch vụ này mang lại các lợi ích:
+\begin{itemize}
+    \item \textbf{Quản lý tự động:} Các tác vụ như cài đặt, cập nhật và vá lỗi bảo mật cho PostgreSQL được nhà cung cấp dịch vụ tự động xử lý.
+    \item \textbf{Sao lưu định kỳ:} Dữ liệu được tự động sao lưu hàng ngày, giúp dễ dàng khôi phục khi có sự cố xảy ra.
+    \item \textbf{Bảo mật cao:} Kết nối đến cơ sở dữ liệu được giới hạn trong mạng nội bộ của DigitalOcean (VPC), chỉ cho phép VPS của ứng dụng truy cập, tăng cường đáng kể tính bảo mật.
+\end{itemize}
+
+\subsection{Quy trình triển khai ứng dụng}
+
+\subsubsection{Triển khai Backend}
+Ứng dụng backend NestJS được triển khai trên VPS thông qua các bước sau:
+\begin{enumerate}
+    \item \textbf{Sao chép mã nguồn:} Mã nguồn của backend được tải về từ kho chứa Git.
+    \item \textbf{Cài đặt môi trường:} Cài đặt Node.js (phiên bản 20.x) và các phụ thuộc cần thiết trên Ubuntu.
+    \item \textbf{Cài đặt phụ thuộc:} Chạy lệnh `npm install` để cài đặt các thư viện từ `package.json`.
+    \item \textbf{Xây dựng ứng dụng:} Chạy lệnh `npm run build` để biên dịch mã nguồn TypeScript sang JavaScript.
+    \item \textbf{Quản lý tiến trình:} Sử dụng \textbf{PM2}, một công cụ quản lý tiến trình mạnh mẽ cho Node.js. PM2 giúp ứng dụng tự động khởi động lại khi có lỗi hoặc khi máy chủ reboot, đồng thời hỗ trợ theo dõi và quản lý tài nguyên hiệu quả. Ứng dụng backend sẽ chạy trên một cổng nội bộ, ví dụ: `localhost:8000`.
+\end{enumerate}
+
+\subsubsection{Triển khai Frontend}
+\begin{enumerate}
+    \item \textbf{Xây dựng ứng dụng:} Tại máy phát triển, chạy lệnh `npm run build` để tạo ra một thư mục `build` chứa các tệp tĩnh (HTML, CSS, JavaScript) đã được tối ưu hóa cho production.
+    \item \textbf{Tải lên máy chủ:} Toàn bộ nội dung của thư mục `build` được sao chép vào một thư mục trên VPS, ví dụ: `/var/www/my-website`.
+\end{enumerate}
+
+\subsection{Cấu hình Web Server và Tên miền}
+\textbf{Nginx} được cài đặt và sử dụng làm web server, đóng vai trò trung tâm trong việc điều phối truy cập của người dùng.
+\begin{itemize}
+    \item \textbf{Phục vụ nội dung tĩnh:} Nginx được cấu hình để phục vụ các tệp tĩnh của ứng dụng React từ thư mục `/var/www/my-website` khi người dùng truy cập vào tên miền.
+    \item \textbf{Làm Reverse Proxy:} Với các yêu cầu có đường dẫn bắt đầu bằng `/api/` (các lời gọi API từ frontend), Nginx sẽ không phục vụ tệp tĩnh mà sẽ chuyển tiếp (proxy pass) yêu cầu đó đến ứng dụng backend NestJS đang chạy trên `localhost:8000`. Cấu hình này giúp che giấu cổng của ứng dụng backend và quản lý tập trung mọi truy cập qua cổng 80/443.
+    \item \textbf{Tên miền và SSL:} Tên miền \textbf{chick-res.me} đã được mua và trỏ bản ghi DNS đến địa chỉ IP của VPS. Để đảm bảo an toàn cho mọi dữ liệu trao đổi, chứng chỉ SSL miễn phí từ \textbf{Let's Encrypt} đã được cài đặt thông qua công cụ \textbf{Certbot}. Nginx được cấu hình để tự động chuyển hướng mọi truy cập từ `http` sang `https` (HTTPS).
+\end{itemize}
+
+Mô hình triển khai này đã đi vào hoạt động ổn định, cung cấp một nền tảng vững chắc để hệ thống có thể phục vụ người dùng một cách hiệu quả và an toàn.
+\end{document}

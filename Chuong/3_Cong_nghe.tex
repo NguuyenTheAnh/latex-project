@@ -1,0 +1,111 @@
+\documentclass[../DoAn.tex]{subfiles}
+\begin{document}
+
+% ===================================================================
+% MỞ ĐẦU CHƯƠNG
+% ===================================================================
+\noindent % Bắt đầu đoạn văn không thụt đầu dòng
+Chương 2 đã hoàn thành việc phân tích và đặc tả chi tiết các yêu cầu chức năng và phi chức năng của hệ thống. Dựa trên nền tảng yêu cầu đó, Chương 3 sẽ trình bày, phân tích và lý giải cho việc lựa chọn các công nghệ, nền tảng và kiến trúc được sử dụng để xây dựng hệ thống "Hệ thống đặt đồ ăn cho nhà hàng và thanh toán". Mỗi lựa chọn công nghệ sẽ được đối chiếu với các giải pháp thay thế và được chứng minh là phù hợp nhất để đáp ứng các yêu cầu đã đề ra.
+
+% ===================================================================
+% MỤC 3.1: TỔNG QUAN KIẾN TRÚC HỆ THỐNG
+% ===================================================================
+\section{Tổng quan kiến trúc hệ thống}
+\label{section:3.1}
+Hệ thống được thiết kế theo mô hình kiến trúc \textbf{Client-Server}, một mô hình phổ biến và mạnh mẽ cho các ứng dụng web hiện đại.
+\begin{itemize}
+    \item \textbf{Client:} Là một ứng dụng trang đơn (Single-Page Application - SPA) được xây dựng bằng công nghệ ReactJS. Phần Client chịu trách nhiệm hiển thị toàn bộ giao diện người dùng (UI), xử lý các tương tác của người dùng (khách hàng, nhân viên, quản lý) và giao tiếp với Server thông qua các lời gọi API. Ứng dụng này sẽ chạy trực tiếp trên trình duyệt web của thiết bị người dùng (điện thoại, máy tính bảng, laptop).
+    \item \textbf{Server:} Là một hệ thống API (Application Programming Interface) được xây dựng trên nền tảng Node.js và framework NestJS. Server có nhiệm vụ xử lý toàn bộ logic nghiệp vụ, xác thực người dùng, tương tác với cơ sở dữ liệu và trả về dữ liệu cho Client dưới định dạng JSON (JavaScript Object Notation).
+\end{itemize}
+Sự tách biệt rõ ràng giữa Client và Server giúp hệ thống dễ phát triển, bảo trì và mở rộng độc lập từng phần.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.5]{Hinhve/Ảnh minh họa/kiến trúc client server.jpg}
+    \caption{Kiến trúc Client-Server}
+    \label{fig:uc25_seq}
+\end{figure}
+
+% ===================================================================
+% MỤC 3.2: CÔNG NGHỆ PHÍA CLIENT
+% ===================================================================
+\section{Công nghệ phía Client: ReactJS}
+\label{section:3.2}
+
+\subsubsection{Giới thiệu về ReactJS}
+ReactJS \cite{React} (còn được gọi là React) là một thư viện JavaScript mã nguồn mở, được phát triển bởi Facebook, chuyên dùng để xây dựng giao diện người dùng (UI). Điểm cốt lõi của React là cho phép các nhà phát triển xây dựng UI từ các thành phần (components) độc lập và có thể tái sử dụng.
+
+\subsubsection{Lý do lựa chọn ReactJS}
+\begin{itemize}
+    \item \textbf{Vấn đề giải quyết:} ReactJS được chọn để đáp ứng yêu cầu về \textbf{Tính khả dụng (Usability)} đã nêu trong Mục 2.4. Hệ thống cần một giao diện nhanh, mượt mà và trực quan, đặc biệt là trên thiết bị di động của khách hàng. Kiến trúc dựa trên component của React giúp xây dựng các giao diện phức tạp từ những phần nhỏ, dễ quản lý (ví dụ: component `Dish`, component `Cart`), trong khi cơ chế Virtual DOM giúp tối ưu hóa tốc độ cập nhật giao diện, mang lại trải nghiệm người dùng tốt nhất.
+    
+    \item \textbf{Các lựa chọn thay thế:}
+    \begin{itemize}
+        \item \textbf{Angular:} Một framework toàn diện phát triển bởi Google, cung cấp đầy đủ các công cụ từ A-Z. Tuy nhiên, Angular có cấu trúc cứng nhắc hơn so với React.
+        \item \textbf{Vue.js:} Một framework linh hoạt và dễ tiếp cận, có hiệu năng tốt. Vue.js cũng là một lựa chọn mạnh mẽ, nhưng hệ sinh thái và cộng đồng của React lớn hơn, cung cấp nhiều thư viện hỗ trợ hơn.
+    \end{itemize}
+    
+    \item \textbf{Lý giải lựa chọn:} ReactJS được chọn vì những ưu điểm vượt trội sau:
+    \begin{itemize}
+        \item \textbf{Hệ sinh thái và cộng đồng lớn:} Đảm bảo nguồn tài liệu phong phú và sự hỗ trợ mạnh mẽ, giúp đẩy nhanh quá trình phát triển và giải quyết vấn đề.
+        \item \textbf{Kiến trúc Component:} Thúc đẩy việc tái sử dụng code, giúp mã nguồn trở nên gọn gàng, dễ đọc và dễ bảo trì, đáp ứng yêu cầu \textbf{Tính bảo trì (Maintainability)}.
+        \item \textbf{Hiệu năng cao:} Virtual DOM là một ưu thế lớn, giúp giảm thiểu các thao tác trực tiếp lên DOM thật, qua đó tăng tốc độ render và mang lại trải nghiệm mượt mà.
+    \end{itemize}
+\end{itemize}
+
+% ===================================================================
+% MỤC 3.3: CÔNG NGHỆ PHÍA SERVER
+% ===================================================================
+\section{Công nghệ phía Server}
+\label{section:3.3}
+Phía server của hệ thống được xây dựng dựa trên sự kết hợp giữa nền tảng Node.js và framework NestJS.
+
+\subsection{Nền tảng Node.js}
+Node.js là một môi trường thực thi JavaScript (runtime environment) phía máy chủ, được xây dựng trên engine V8 của Google Chrome. Node.js sử dụng mô hình I/O không chặn (non-blocking I/O), hướng sự kiện (event-driven), giúp nó trở nên nhẹ và hiệu quả.
+
+\begin{itemize}
+    \item \textbf{Vấn đề giải quyết:} Khả năng xử lý đồng thời nhiều kết nối. Trong một nhà hàng, tại cùng một thời điểm có thể có hàng chục khách hàng cùng đặt món. Mô hình non-blocking I/O của Node.js cực kỳ phù hợp để xử lý các tác vụ I/O (như truy vấn cơ sở dữ liệu) mà không làm nghẽn luồng chính, cho phép server phục vụ nhiều người dùng cùng lúc một cách hiệu quả.
+    
+    \item \textbf{Các lựa chọn thay thế:} Python (với Flask/Django), Java (với Spring Boot), PHP (với Laravel).
+    
+    \item \textbf{Lý giải lựa chọn:} Node.js được chọn vì nó cho phép xây dựng ứng dụng full-stack chỉ với một ngôn ngữ duy nhất là JavaScript, giúp đồng bộ hóa quá trình phát triển. Hơn nữa, mô hình hướng sự kiện của nó là lựa chọn lý tưởng cho các ứng dụng thời gian thực và các ứng dụng có nhiều tác vụ I/O như hệ thống đặt món này.
+\end{itemize}
+
+\subsection{Framework NestJS}
+NestJS \cite{NestJS} là một framework Node.js mã nguồn mở, được xây dựng trên nền tảng Express.js và lấy cảm hứng từ Angular. NestJS cung cấp một kiến trúc ứng dụng rõ ràng, dễ mở rộng và bảo trì, đồng thời hỗ trợ TypeScript ngay từ đầu.
+
+\begin{itemize}
+    \item \textbf{Vấn đề giải quyết:} NestJS giải quyết trực tiếp yêu cầu về \textbf{Tính bảo trì (Maintainability)} và \textbf{Độ tin cậy (Reliability)}. Việc chỉ sử dụng Node.js và Express có thể dẫn đến một cấu trúc code lộn xộn khi dự án lớn dần. NestJS áp đặt một kiến trúc có tổ chức (Modules, Controllers, Services), giúp mã nguồn được phân chia rõ ràng, dễ kiểm thử (testable) và dễ nâng cấp. Việc sử dụng TypeScript giúp phát hiện lỗi ngay trong quá trình viết code, giảm thiểu lỗi runtime.
+    
+    \item \textbf{Các lựa chọn thay thế:} Express.js, Koa.js. Đây là các framework tối giản (minimalist), cho phép sự linh hoạt cao nhưng đòi hỏi nhà phát triển phải tự xây dựng cấu trúc cho dự án.
+    
+    \item \textbf{Lý giải lựa chọn:} NestJS được chọn vì nó kết hợp được sự linh hoạt của Node.js với một cấu trúc kiến trúc vững chắc. Nó cung cấp sẵn các giải pháp cho các vấn đề phổ biến như routing, validation, giúp nhà phát triển tập trung vào logic nghiệp vụ thay vì phải xây dựng lại "bánh xe".
+\end{itemize}
+
+% ===================================================================
+% MỤC 3.4: HỆ QUẢN TRỊ CƠ SỞ DỮ LIỆU
+% ===================================================================
+\section{Hệ quản trị Cơ sở dữ liệu: PostgreSQL}
+\label{section:3.4}
+
+\subsubsection{Giới thiệu về PostgreSQL}
+PostgreSQL \cite{PostgreSQL} là một hệ quản trị cơ sở dữ liệu quan hệ - đối tượng (object-relational database management system - ORDBMS) mã nguồn mở, nổi tiếng với sự mạnh mẽ, ổn định và tuân thủ chặt chẽ các tiêu chuẩn SQL.
+
+\subsubsection{Lý do lựa chọn PostgreSQL}
+\begin{itemize}
+    \item \textbf{Vấn đề giải quyết:} Đáp ứng yêu cầu nghiêm ngặt về \textbf{Độ tin cậy (Reliability)} và tính toàn vẹn dữ liệu. Dữ liệu của hệ thống như thông tin đơn hàng, chi tiết thanh toán, thông tin khách hàng là những dữ liệu nhạy cảm và yêu cầu tính chính xác tuyệt đối. Mô hình dữ liệu quan hệ và sự tuân thủ đầy đủ các thuộc tính ACID (Atomicity, Consistency, Isolation, Durability) của PostgreSQL đảm bảo rằng các giao dịch (transactions) luôn được xử lý một cách an toàn.
+    
+    \item \textbf{Các lựa chọn thay thế:}
+    \begin{itemize}
+        \item \textbf{MySQL:} Một hệ quản trị CSDL quan hệ mã nguồn mở rất phổ biến khác. MySQL mạnh về tốc độ cho các tác vụ đọc, nhưng PostgreSQL thường được đánh giá cao hơn về khả năng xử lý các truy vấn phức tạp và tính toàn vẹn dữ liệu.
+        \item \textbf{MongoDB:} Một hệ quản trị CSDL NoSQL hàng đầu, lưu trữ dữ liệu dưới dạng các tài liệu JSON. MongoDB rất linh hoạt và dễ mở rộng. Tuy nhiên, với các mối quan hệ dữ liệu phức tạp và yêu cầu giao dịch nghiêm ngặt của ứng dụng này, CSDL quan hệ như PostgreSQL là lựa chọn phù hợp và an toàn hơn.
+    \end{itemize}
+    
+    \item \textbf{Lý giải lựa chọn:} PostgreSQL được chọn vì sự cân bằng hoàn hảo giữa hiệu năng, tính ổn định và bộ tính năng phong phú. Khả năng xử lý các giao dịch phức tạp một cách tin cậy là yếu tố quyết định để lựa chọn PostgreSQL cho một ứng dụng có liên quan đến nghiệp vụ tài chính như hệ thống đặt món và thanh toán.
+\end{itemize}
+
+% ===================================================================
+% KẾT LUẬN CHƯƠNG
+% ===================================================================
+Chương này đã trình bày và phân tích chi tiết về các công nghệ được lựa chọn để xây dựng hệ thống. Việc lựa chọn bộ công nghệ bao gồm ReactJS, Node.js, NestJS và PostgreSQL không chỉ dựa trên tính phổ biến mà đã được cân nhắc kỹ lưỡng để đáp ứng một cách tối ưu các yêu cầu chức năng và phi chức năng đã được xác định trong Chương 2. Các công nghệ này tạo thành một nền tảng kỹ thuật vững chắc, hiện đại và có khả năng mở rộng. Với kiến trúc và bộ công cụ đã được định hình, chương tiếp theo sẽ đi vào phần trọng tâm của đồ án: thiết kế chi tiết và triển khai hệ thống.
+\end{document}

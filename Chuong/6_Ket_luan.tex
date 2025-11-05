@@ -1,0 +1,50 @@
+\documentclass[../DoAn.tex]{subfiles}
+\begin{document}
+
+\noindent % Bắt đầu đoạn văn không thụt đầu dòng
+Trải qua các giai đoạn từ khảo sát, phân tích, thiết kế đến triển khai và kiểm thử, đồ án "Hệ thống đặt đồ ăn cho nhà hàng và thanh toán" đã được hoàn thành. Chương cuối cùng này sẽ đưa ra những tổng kết, đánh giá về các kết quả đã đạt được, so sánh với các sản phẩm tương tự, chỉ ra những mặt còn hạn chế, đồng thời đề xuất những hướng phát triển tiềm năng trong tương lai để hoàn thiện và nâng cao giá trị của hệ thống.
+
+\section{Kết luận}
+\label{sec:conclusion}
+
+\subsection{So sánh và đánh giá kết quả}
+So với các giải pháp hiện có trên thị trường đã được phân tích ở Chương 2, sản phẩm của đồ án đã tìm được một vị thế riêng và giải quyết được các mục tiêu cốt lõi đã đề ra.
+\begin{itemize}
+    \item So với các \textbf{hệ thống QR Menu tĩnh}, sản phẩm vượt trội hơn hẳn khi cung cấp một quy trình tương tác hoàn chỉnh, cho phép khách hàng chủ động đặt món và thanh toán mà không cần sự can thiệp của nhân viên.
+    \item So với các \textbf{phần mềm quản lý bán hàng (POS) chuyên nghiệp} như iPOS hay Ocha, hệ thống này có ưu điểm là một giải pháp dựa trên nền tảng web (web-based), không yêu cầu cài đặt phần mềm phức tạp hay đầu tư phần cứng đắt đỏ. Điều này giúp giảm thiểu chi phí và rào cản triển khai, rất phù hợp cho các mô hình kinh doanh nhà hàng vừa và nhỏ. Điểm khác biệt lớn nhất là luồng thanh toán trả trước qua ZaloPay, giúp tối ưu hóa quy trình và giảm thiểu rủi ro cho nhà hàng.
+\end{itemize}
+
+\subsection{Tổng kết các kết quả đạt được}
+Trong suốt quá trình thực hiện đồ án, các mục tiêu chính đã được hoàn thành. Cụ thể, những kết quả nổi bật bao gồm:
+\begin{itemize}
+    \item \textbf{Xây dựng thành công hệ thống hoàn chỉnh:} Đã phát triển một ứng dụng web hoàn chỉnh với hai giao diện riêng biệt: một giao diện trực quan, thân thiện cho khách hàng và một trang quản trị (Dashboard) đầy đủ chức năng cho quản lý và nhân viên.
+    \item \textbf{Đáp ứng đầy đủ các nghiệp vụ cốt lõi:} Hệ thống đã hiện thực hóa được toàn bộ 25 use case đã phân tích, bao quát các nghiệp vụ chính từ quản lý thực đơn, bàn ăn, nhân viên cho đến xử lý đơn hàng và xem báo cáo.
+    \item \textbf{Tích hợp thành công giải pháp thanh toán trực tuyến:} Đã nghiên cứu và tích hợp thành công cổng thanh toán ZaloPay, xây dựng một luồng thanh toán tự động, an toàn và liền mạch, đây được xem là đóng góp kỹ thuật quan trọng nhất của đồ án.
+    \item \textbf{Áp dụng kiến trúc phần mềm hiện đại:} Việc lựa chọn và áp dụng kiến trúc Modular Monolith kết hợp với kiến trúc phân lớp đã giúp mã nguồn của dự án có cấu trúc rõ ràng, dễ bảo trì và có tiềm năng mở rộng trong tương lai.
+\end{itemize}
+
+\subsection{Hạn chế của đồ án}
+Bên cạnh những kết quả đạt được, do giới hạn về thời gian và nguồn lực, đồ án vẫn còn một số mặt hạn chế cần được cải thiện:
+\begin{itemize}
+    \item \textbf{Hệ thống monolithic:} Hạn chế của hệ thống monolithic nên hệ thống sẽ quá tải khi nhà hàng được mở rộng quy mô lớn, gặp vấn đề về cân bằng tải.
+    \item \textbf{Chưa có module quản lý kho:} Hệ thống chưa quản lý được số lượng tồn kho của nguyên vật liệu, do đó việc cập nhật trạng thái "Hết hàng" cho món ăn vẫn phải thực hiện thủ công.
+\end{itemize}
+
+\section{Hướng phát triển}
+\label{sec:future_work}
+Để hoàn thiện và nâng cao hơn nữa giá trị của hệ thống, một số hướng phát triển trong tương lai đã được định hình.
+
+\subsection{Hoàn thiện các chức năng hiện có}
+\begin{itemize}
+    \item \textbf{Nâng cấp hệ thống báo cáo:} Bổ sung thêm nhiều loại biểu đồ (doanh thu theo món, theo khung giờ...) và các bộ lọc chi tiết hơn để cung cấp cho người quản lý một cái nhìn sâu sắc hơn về tình hình kinh doanh.
+    \item \textbf{Tối ưu hóa giao diện người dùng:} Dựa trên các phản hồi trong quá trình kiểm thử, tiếp tục tinh chỉnh giao diện để nâng cao hơn nữa trải nghiệm người dùng, đặc biệt là trên các thiết bị di động có kích thước màn hình khác nhau.
+\end{itemize}
+
+\subsection{Phát triển các tính năng mới}
+\begin{itemize}
+    \item \textbf{Xây dựng module Quản lý Kho (Inventory Management):} Phát triển chức năng quản lý kho nguyên vật liệu. Hệ thống có thể tự động trừ kho khi một món ăn được đặt và tự động cập nhật trạng thái "Hết hàng" khi nguyên liệu không còn đủ.
+    \item \textbf{Chương trình khách hàng thân thiết (Loyalty Program):} Xây dựng các tính năng CRM như tích điểm, đổi mã giảm giá, gửi các chương trình khuyến mãi đến những khách hàng thường xuyên, giúp tăng sự gắn kết của khách hàng với nhà hàng.
+    \item \textbf{Đa ngôn ngữ và tùy chỉnh giao diện (Multi-language \& Theming):} Bổ sung hỗ trợ nhiều ngôn ngữ (ví dụ: Tiếng Anh) và cho phép người dùng chuyển đổi giữa giao diện sáng/tối (Light/Dark Mode) để phù hợp với sở thích cá nhân.
+\end{itemize}
+
+\end{document}

@@ -1,0 +1,677 @@
+\documentclass[../DoAn.tex]{subfiles}
+\begin{document}
+
+% ===================================================================
+% MỞ ĐẦU CHƯƠNG
+% ===================================================================
+\noindent % Bắt đầu đoạn văn không thụt đầu dòng
+Chương 1 đã giới thiệu tổng quan về đề tài, nêu bật tính cấp thiết của việc ứng dụng công nghệ vào quy trình vận hành nhà hàng và xác định mục tiêu, phạm vi cũng như định hướng giải pháp. Để có cơ sở vững chắc cho việc thiết kế và phát triển hệ thống, Chương 2 này sẽ đi sâu vào việc khảo sát hiện trạng, phân tích các giải pháp tương tự và từ đó định hình các yêu cầu chức năng, phi chức năng chi tiết cho hệ thống "Đặt đồ ăn cho nhà hàng bằng quét mã QR tại bàn và thanh toán".
+
+% ===================================================================
+% MỤC 2.1: KHẢO SÁT HIỆN TRẠNG
+% ===================================================================
+\section{Khảo sát hiện trạng}
+\label{section:2.1}
+Việc khảo sát được tiến hành dựa trên ba nguồn thông tin chính: (i) quy trình nghiệp vụ thực tế tại các nhà hàng, (ii) các hệ thống, sản phẩm có tính năng tương tự trên thị trường, và (iii) nhu cầu của các nhóm người dùng trực tiếp.
+
+\subsection{Khảo sát quy trình phục vụ truyền thống}
+Quy trình phục vụ truyền thống tại hầu hết các nhà hàng hiện nay vẫn phụ thuộc nhiều vào con người và các bước thủ công. Quy trình này thường bao gồm các bước: khách hàng vào bàn, chờ nhân viên mang thực đơn giấy, gọi món, nhân viên ghi chép vào sổ hoặc giấy, sau đó chuyển yêu cầu tới bếp và quầy thu ngân. Khi thanh toán, khách hàng phải gọi nhân viên để nhận hóa đơn và thực hiện thanh toán bằng tiền mặt hoặc thẻ qua máy POS.
+\begin{itemize}
+    \item \textbf{Ưu điểm:} Tạo ra sự tương tác trực tiếp giữa nhân viên và khách hàng, có thể tư vấn món ăn ngay lập tức.
+    \item \textbf{Nhược điểm:} Quy trình này bộc lộ nhiều hạn chế nghiêm trọng:
+    \begin{itemize}
+        \item \textbf{Tốn thời gian:} Khách hàng phải chờ đợi ở nhiều khâu, đặc biệt khi nhà hàng đông khách.
+        \item \textbf{Dễ sai sót:} Việc ghi chép thủ công có thể dẫn đến nhầm lẫn món ăn, số lượng hoặc các yêu cầu đặc biệt của khách, gây ảnh hưởng đến trải nghiệm và lãng phí nguyên vật liệu.
+        \item \textbf{Chi phí nhân sự cao:} Nhà hàng phải duy trì số lượng lớn nhân viên phục vụ để đảm bảo tốc độ, làm tăng chi phí vận hành.
+        \item \textbf{Khó quản lý:} Việc quản lý và thống kê đơn hàng, doanh thu gặp nhiều khó khăn, thiếu tính chính xác và tức thời.
+    \end{itemize}
+\end{itemize}
+
+\subsection{Khảo sát các hệ thống tương tự}
+Trên thị trường hiện nay có một số giải pháp công nghệ đã được áp dụng vào ngành F\&B, có thể chia thành các nhóm chính sau:
+
+\begin{enumerate}
+    \item \textbf{Các ứng dụng giao đồ ăn:} Các nền tảng như GrabFood, ShopeeFood, Baemin rất phổ biến nhưng chủ yếu giải quyết bài toán đặt món từ xa và giao hàng tận nơi. Chúng không hỗ trợ quy trình đặt món của khách hàng đang ngồi trực tiếp tại nhà hàng.
+    
+    \item \textbf{Hệ thống QR Menu tĩnh:} Nhiều nhà hàng đã sử dụng mã QR để thay thế thực đơn giấy. Tuy nhiên, mã QR thường chỉ dẫn đến một tệp ảnh hoặc PDF của thực đơn. Khách hàng xem xong vẫn phải gọi nhân viên để đặt món. Giải pháp này chỉ giải quyết được vấn đề in ấn thực đơn, chưa tối ưu hóa được quy trình đặt hàng và thanh toán.
+    
+    \item \textbf{Các phần mềm quản lý bán hàng (POS) có tích hợp QR Order:} Các sản phẩm như iPOS, Ocha, Sapo FNB, POS365 là những giải pháp toàn diện, cung cấp tính năng đặt món qua QR.
+\end{enumerate}
+
+Từ các phân tích trên, có thể thấy rằng dù đã có các giải pháp mạnh mẽ trên thị trường, vẫn còn không gian cho một hệ thống linh hoạt, chi phí thấp và dễ tiếp cận hơn, đặc biệt là cho các mô hình nhà hàng vừa và nhỏ. Đồ án này sẽ tập trung vào việc xây dựng một hệ thống như vậy.
+
+\subsection{Khảo sát yêu cầu người dùng}
+\begin{itemize}
+    \item \textbf{Đối với Khách hàng:} Mong muốn một trải nghiệm nhanh chóng, tiện lợi, hiện đại. Họ muốn chủ động xem thực đơn, đặt món mà không cần chờ đợi, tùy chỉnh món ăn dễ dàng và có nhiều lựa chọn thanh toán không dùng tiền mặt.
+    \item \textbf{Đối với Chủ nhà hàng/Người quản lý:} Mục tiêu chính là tối ưu hóa hiệu quả hoạt động, giảm chi phí nhân sự, hạn chế sai sót trong đơn hàng và thanh toán. Họ cần một công cụ giúp quản lý thực đơn, đơn hàng, bàn ăn và nhân viên một cách hiệu quả, đồng thời có các báo cáo, thống kê trực quan để nắm bắt tình hình kinh doanh.
+\end{itemize}
+
+% ===================================================================
+% MỤC 2.2: TỔNG QUAN CHỨC NĂNG
+% ===================================================================
+\section{Tổng quan chức năng}
+\label{section:2.2}
+Dựa trên kết quả khảo sát, hệ thống sẽ được xây dựng với các nhóm chức năng chính được mô tả tổng quan thông qua biểu đồ Use Case.
+
+\subsection{Biểu đồ use case tổng quát}
+\label{subsection:2.2.1}
+Biểu đồ Use Case tổng quát mô tả các chức năng chính của hệ thống và sự tương tác của các tác nhân.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.65]{Hinhve/Usecase/UseCase_tong_quat.png}
+    \caption{Biểu đồ use case tổng quát}
+    \label{fig:Fig2}
+\end{figure}
+
+\textbf{Danh sách các tác nhân} \\
+Ta có danh sách các tác nhân trong hệ thống như sau:
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{|c|p{3cm}|p{9cm}|}
+\hline
+\textbf{STT} & \textbf{Tên tác nhân} & \textbf{Ý nghĩa} \\
+\hline
+1 & Quản lý & Người điều hành hoạt động kinh doanh tại nhà hàng, có toàn quyền trong ứng dụng (đóng vai trò admin): Quản lý bàn ăn, quản lý đơn hàng, quản lý món ăn, quản lý nhân viên, ... \\
+\hline
+2 & Nhân viên & Người phục vụ khách hàng, hỗ trợ khách trong quá trình dùng bữa, thanh toán. Là người được cấp các quyền như quản lý ngoại trừ quyền quản lý nhân viên. \\
+\hline
+3 & Khách hàng & Người đến dùng bữa tại nhà hàng, sử dụng điện thoại di động để quét mã QR và đặt món. Có các chức năng như: Xem danh sách menu, quản lý giỏ hàng, đặt món, thanh toán \\
+\hline
+4 & ZaloPay & Hệ thống thanh toán tích hợp. Là hệ thống bên ngoài, xử lý tác vụ tạo giao dịch, xử lý giao dịch, thanh toán. \\
+\hline
+\end{tabular}
+\caption{Các tác nhân trong hệ thống}
+\label{tab:tacnhan}
+\end{table}
+
+
+\textbf{Danh sách các use case} \\
+Ta có danh sách use case của hệ thống như sau:
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{|c|c|>{\centering\arraybackslash}p{3.5cm}|>{\centering\arraybackslash}p{5cm}|>{\raggedright\arraybackslash}p{2cm}|}
+\hline
+\textbf{STT} & \textbf{Mã use case} & \textbf{Tên use case} & \textbf{Mô tả use case} & \textbf{Tác nhân} \\
+\hline
+1 & UC01 & Đăng nhập & Xác thực truy cập hệ thống & Quản lý, Nhân viên \\
+\hline
+2 & UC02 & Đăng ký & Tạo tài khoản mới & Quản lý, Nhân viên \\
+\hline
+3 & UC03 & Đăng xuất & Thoát khỏi hệ thống & Quản lý, Nhân viên \\
+\hline
+4 & UC04 & Cập nhật thông tin cá nhân & Sửa thông tin cá nhân & Quản lý, Nhân viên \\
+\hline
+5 & UC05 & Xem thông tin doanh số & Xem báo cáo doanh số & Quản lý, Nhân viên \\
+\hline
+6 & UC06 & Xem các giao dịch thành công & Xem danh sách các giao dịch thành công & Quản lý, Nhân viên \\
+\hline
+7 & UC07 & Xem danh sách đơn hàng & Xem tất cả đơn hàng & Quản lý, Nhân viên \\
+\hline
+8 & UC08 & Xử lý đơn hàng & Nhận xử lý một đơn hàng & Quản lý, Nhân viên \\
+\hline
+9 & UC09 & Xem chi tiết đơn hàng & Xem nội dung chi tiết của một đơn hàng & Quản lý, Nhân viên \\
+\hline
+10 & UC10 & Tạo bàn ăn & Tạo bàn ăn mới & Quản lý, Nhân viên \\
+\hline
+11 & UC11 & Xem danh sách bàn ăn & Xem tất cả bàn ăn & Quản lý, Nhân viên \\
+\hline
+12 & UC12 & Sửa thông tin bàn ăn & Sửa thông tin bàn ăn & Quản lý, Nhân viên \\
+\hline
+13 & UC13 & Xóa bàn ăn & Xóa bàn ăn khỏi hệ thống & Quản lý, Nhân viên \\
+\hline
+14 & UC14 & Tạo món ăn & Tạo món ăn mới & Quản lý, Nhân viên \\
+\hline
+\end{tabular}
+\end{table}
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{|c|c|c|>{\centering\arraybackslash}p{5cm}|>{\raggedright\arraybackslash}p{2cm}|}
+\hline
+15 & UC15 & Xem danh sách món & Xem tất cả món ăn & Quản lý, Nhân viên \\
+\hline
+16 & UC16 & Sửa thông tin món ăn & Sửa thông tin món ăn & Quản lý, Nhân viên \\
+\hline
+17 & UC17 & Xóa món ăn & Xóa món ăn khỏi hệ thống & Quản lý, Nhân viên \\
+\hline
+18 & UC18 & Xem danh sách nhân viên & Xem tất cả nhân viên & Quản lý \\
+\hline
+19 & UC19 & Xóa nhân viên & Xóa nhân viên khỏi hệ thống & Quản lý \\
+\hline
+20 & UC20 & Thêm món vào giỏ hàng & Thêm món vào giỏ hàng & Khách hàng \\
+\hline
+21 & UC21 & Xem thông tin giỏ hàng & Xem chi tiết giỏ hàng & Khách hàng \\
+\hline
+22 & UC22 & Cập nhật thông tin giỏ hàng & Sửa thông tin giỏ hàng & Khách hàng \\
+\hline
+23 & UC23 & Xóa món trong giỏ hàng & Xóa món khỏi giỏ hàng & Khách hàng \\
+\hline
+24 & UC24 & Quét QR Code & Đăng nhập bằng quét QR code và nhập họ tên & Khách hàng \\
+\hline
+25 & UC25 & Thanh toán & Thanh toán đơn hàng & Khách hàng \\
+\hline
+\end{tabular}
+\caption{Các use case trong hệ thống}
+\label{tab:use case}
+\end{table}
+
+\subsection{Biểu đồ use case phân rã}
+\label{subsection:2.2.2}
+Để làm rõ hơn các chức năng, các Use Case chính được phân rã thành các Use Case con chi tiết hơn.
+
+\subsubsection{Phân rã Use Case "Quản lý món ăn"}
+Use Case "Quản lý món ăn" được phân rã thành các chức năng nhỏ hơn, cho phép quản lý và nhân viên có thể: tạo món ăn, xem danh sách các món ăn, chỉnh sửa thông tin món ăn và xóa món ăn đó.
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.6]{Hinhve/Usecase/UseCase_ql_mon_an.png}
+    \caption{Biểu đồ use case phân rã "Quản lý món ăn"}
+    \label{fig:Fig2}
+\end{figure}
+
+\subsubsection{Phân rã Use Case "Quản lý bàn ăn"}
+Use Case "Quản lý bàn ăn" được phân rã thành các chức năng nhỏ hơn, cho phép quản lý và nhân viên có thể: tạo bàn ăn, xem danh sách các bàn ăn, sửa thông tin bàn ăn và xóa bàn ăn đó.
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.6]{Hinhve/Usecase/UseCase_ql_ban_an.png}
+    \caption{Biểu đồ use case phân rã "Quản lý bàn ăn"}
+    \label{fig:Fig2}
+\end{figure}
+
+\subsubsection{Phân rã Use Case "Quản lý đơn hàng"}
+Use Case "Quản lý đơn hàng" được phân rã thành các chức năng nhỏ hơn, cho phép quản lý và nhân viên có thể tạo đơn hàng, xem danh sách các đơn hàng và cập nhật trạng thái của các đơn hàng.
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.6]{Hinhve/Usecase/UseCase_ql_don_hang.png}
+    \caption{Biểu đồ use case phân rã "Quản lý đơn hàng"}
+    \label{fig:Fig2}
+\end{figure}
+
+\subsubsection{Phân rã Use Case "Quản lý nhân viên"}
+Use Case "Quản lý nhân viên" được phân rã thành các chức năng nhỏ hơn và quản lý nhân viên chỉ dành cho người quản lý, bao gồm: tạo/thêm mới một nhân viên, xem danh sách các nhân viên, sửa thông tin của nhân viên và xóa nhân viên đó ra khỏi hệ thống.
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.6]{Hinhve/Usecase/UseCase_ql_nv.png}
+    \caption{Biểu đồ use case phân rã "Quản lý nhân viên"}
+    \label{fig:Fig2}
+\end{figure}
+
+\subsubsection{Phân rã Use Case "Quản lý giỏ hàng"}
+Use Case "Quản lý giỏ hàng" được phân rã thành các chức năng nhỏ hơn và quản lý giỏ hàng chỉ dành cho khách hàng, bao gồm: thêm món ăn vào giỏ hàng, xem danh sách các món ăn trong giỏ, sửa thông tin của giỏ hàng (số lượng, thay đổi món), xóa món ăn khỏi giỏ và đặt món.
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.6]{Hinhve/Usecase/UseCase_ql_gio_hang.png}
+    \caption{Biểu đồ use case phân rã "Quản lý giỏ hàng"}
+    \label{fig:Fig2}
+\end{figure}
+
+\subsection{Quy trình nghiệp vụ}
+\label{subsection:2.2.3}
+Quy trình nghiệp vụ của hệ thống được minh họa bằng các bước dưới đây.
+\begin{itemize}[left=1.5em]
+
+    \item Bước 1: Khi đến quán, khách hàng ngồi vào bàn và lấy điện thoại quét mã QR có trên bàn hoặc được nhân viên tại quán cung cấp.
+
+    \item Bước 2: Sau khi menu quán xuất hiện, khách hàng tiến hành chọn sản phẩm, số lượng món và thêm chú thích tuỳ theo yêu cầu và khẩu vị. Sau đó ấn thêm vào giỏ hàng hoặc có thể gọi luôn món.
+
+    \item Bước 3:Khi đặt món trong giỏ hàng thì khách hàng sẽ được chuyển tiếp đến dịch vụ thanh toán tích hợp - Zalopay để thanh toán.
+
+    \item Bước 4: Sau khi thanh toán thành công, hóa đơn sẽ được ghi nhận trên hệ thống. Nhân viên xác nhận hóa đơn và chuẩn bị thực đơn cho khách hàng.
+
+    \item Bước 5: Nhân viên tiếp nhận xử lý bàn sẽ cập nhật trạng thái cho bàn khi khách ra về để chuẩn bị bàn cho bữa ăn tiếp theo.
+
+\end{itemize}
+
+Quy trình bắt đầu khi khách hàng quét mã QR và kết thúc khi khách hàng thanh toán và rời đi. Luồng hoạt động này thể hiện sự phối hợp giữa Khách hàng, hệ thống và các nhân viên của nhà hàng, cho thấy tính tự động hóa và liền mạch mà hệ thống mang lại.
+
+% ===================================================================
+% MỤC 2.3: ĐẶC TẢ CHỨC NĂNG
+% ===================================================================
+\section{Đặc tả chức năng}
+\label{section:2.3}
+Phần này sẽ đặc tả chi tiết các Use Case của hệ thống.
+% UC01: Đăng nhập
+\subsection{Use Case "Đăng nhập"}
+Use case "Đăng nhập" được trình bày chi tiết trong bảng đặc tả use case và biểu đồ trình tự bên dưới:
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.8]{Hinhve/Đặc tả use case/uc1.png}
+    \caption{Bảng đặc tả use case "Đăng nhập"}
+    \label{fig:uc1_spec}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.8]{Hinhve/Sequence Diagram/uc1.png}
+    \caption{Biểu đồ trình tự của use case "Đăng nhập"}
+    \label{fig:uc1_seq}
+\end{figure}
+
+% UC02: Đăng ký
+\subsection{Use Case "Đăng ký"}
+Use case "Đăng ký" được trình bày chi tiết trong bảng đặc tả use case và biểu đồ trình tự bên dưới:
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.8]{Hinhve/Đặc tả use case/uc2.png}
+    \caption{Bảng đặc tả use case "Đăng ký"}
+    \label{fig:uc2_spec}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.8]{Hinhve/Sequence Diagram/uc2.png}
+    \caption{Biểu đồ trình tự của use case "Đăng ký"}
+    \label{fig:uc2_seq}
+\end{figure}
+
+% UC03: Đăng xuất
+\subsection{Use Case "Đăng xuất"}
+Use case "Đăng xuất" được trình bày chi tiết trong bảng đặc tả use case và biểu đồ trình tự bên dưới:
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.8]{Hinhve/Đặc tả use case/uc3.png}
+    \caption{Bảng đặc tả use case "Đăng xuất"}
+    \label{fig:uc3_spec}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.8]{Hinhve/Sequence Diagram/uc3.png}
+    \caption{Biểu đồ trình tự của use case "Đăng xuất"}
+    \label{fig:uc3_seq}
+\end{figure}
+
+% UC04: Cập nhật thông tin cá nhân
+\subsection{Use Case "Cập nhật thông tin cá nhân"}
+Use case "Cập nhật thông tin cá nhân" được trình bày chi tiết trong bảng đặc tả use case và biểu đồ trình tự bên dưới:
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.8]{Hinhve/Đặc tả use case/uc4.png}
+    \caption{Bảng đặc tả use case "Cập nhật thông tin cá nhân"}
+    \label{fig:uc4_spec}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.5]{Hinhve/Sequence Diagram/uc4.png}
+    \caption{Biểu đồ trình tự của use case "Cập nhật thông tin cá nhân"}
+    \label{fig:uc4_seq}
+\end{figure}
+
+% UC05: Xem thông tin doanh số
+\subsection{Use Case "Xem thông tin doanh số"}
+Use case "Xem thông tin doanh số" được trình bày chi tiết trong bảng đặc tả use case và biểu đồ trình tự bên dưới:
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.8]{Hinhve/Đặc tả use case/uc5.png}
+    \caption{Bảng đặc tả use case "Xem thông tin doanh số"}
+    \label{fig:uc5_spec}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.5]{Hinhve/Sequence Diagram/uc5.png}
+    \caption{Biểu đồ trình tự của use case "Xem thông tin doanh số"}
+    \label{fig:uc5_seq}
+\end{figure}
+
+% UC06: Xem các giao dịch thành công
+\subsection{Use Case "Xem các giao dịch thành công"}
+Use case "Xem các giao dịch thành công" được trình bày chi tiết trong bảng đặc tả use case và biểu đồ trình tự bên dưới:
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.8]{Hinhve/Đặc tả use case/uc6.png}
+    \caption{Bảng đặc tả use case "Xem các giao dịch thành công"}
+    \label{fig:uc6_spec}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.5]{Hinhve/Sequence Diagram/uc6.png}
+    \caption{Biểu đồ trình tự của use case "Xem các giao dịch thành công"}
+    \label{fig:uc6_seq}
+\end{figure}
+
+% UC07: Xem danh sách đơn hàng
+\subsection{Use Case "Xem danh sách đơn hàng"}
+Use case "Xem danh sách đơn hàng" được trình bày chi tiết trong bảng đặc tả use case và biểu đồ trình tự bên dưới:
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.8]{Hinhve/Đặc tả use case/uc7.png}
+    \caption{Bảng đặc tả use case "Xem danh sách đơn hàng"}
+    \label{fig:uc7_spec}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.5]{Hinhve/Sequence Diagram/uc7.png}
+    \caption{Biểu đồ trình tự của use case "Xem danh sách đơn hàng"}
+    \label{fig:uc7_seq}
+\end{figure}
+
+% UC08: Xử lý đơn hàng
+\subsection{Use Case "Xử lý đơn hàng"}
+Use case "Xử lý đơn hàng" được trình bày chi tiết trong bảng đặc tả use case và biểu đồ trình tự bên dưới:
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.8]{Hinhve/Đặc tả use case/uc8.png}
+    \caption{Bảng đặc tả use case "Xử lý đơn hàng"}
+    \label{fig:uc8_spec}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.5]{Hinhve/Sequence Diagram/uc8.png}
+    \caption{Biểu đồ trình tự của use case "Xử lý đơn hàng"}
+    \label{fig:uc8_seq}
+\end{figure}
+
+% UC09: Xem chi tiết đơn hàng
+\subsection{Use Case "Xem chi tiết đơn hàng"}
+Use case "Xem chi tiết đơn hàng" được trình bày chi tiết trong bảng đặc tả use case và biểu đồ trình tự bên dưới:
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.8]{Hinhve/Đặc tả use case/uc9.png}
+    \caption{Bảng đặc tả use case "Xem chi tiết đơn hàng"}
+    \label{fig:uc9_spec}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.5]{Hinhve/Sequence Diagram/uc9.png}
+    \caption{Biểu đồ trình tự của use case "Xem chi tiết đơn hàng"}
+    \label{fig:uc9_seq}
+\end{figure}
+
+% UC10: Tạo bàn ăn
+\subsection{Use Case "Tạo bàn ăn"}
+Use case "Tạo bàn ăn" được trình bày chi tiết trong bảng đặc tả use case và biểu đồ trình tự bên dưới:
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.8]{Hinhve/Đặc tả use case/uc10.png}
+    \caption{Bảng đặc tả use case "Tạo bàn ăn"}
+    \label{fig:uc10_spec}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.5]{Hinhve/Sequence Diagram/uc10.png}
+    \caption{Biểu đồ trình tự của use case "Tcreating table"}
+    \label{fig:uc10_seq}
+\end{figure}
+
+% UC11: Xem danh sách bàn ăn
+\subsection{Use Case "Xem danh sách bàn ăn"}
+Use case "Xem danh sách bàn ăn" được trình bày chi tiết trong bảng đặc tả use case và biểu đồ trình tự bên dưới:
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.8]{Hinhve/Đặc tả use case/uc11.png}
+    \caption{Bảng đặc tả use case "Xem danh sách bàn ăn"}
+    \label{fig:uc11_spec}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.5]{Hinhve/Sequence Diagram/uc11.png}
+    \caption{Biểu đồ trình tự của use case "Xem danh sách bàn ăn"}
+    \label{fig:uc11_seq}
+\end{figure}
+
+% UC12: Sửa thông tin bàn ăn
+\subsection{Use Case "Sửa thông tin bàn ăn"}
+Use case "Sửa thông tin bàn ăn" được trình bày chi tiết trong bảng đặc tả use case và biểu đồ trình tự bên dưới:
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.8]{Hinhve/Đặc tả use case/uc12.png}
+    \caption{Bảng đặc tả use case "Sửa thông tin bàn ăn"}
+    \label{fig:uc12_spec}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.5]{Hinhve/Sequence Diagram/uc12.png}
+    \caption{Biểu đồ trình tự của use case "Sửa thông tin bàn ăn"}
+    \label{fig:uc12_seq}
+\end{figure}
+
+% UC13: Xóa bàn ăn
+\subsection{Use Case "Xóa bàn ăn"}
+Use case "Xóa bàn ăn" được trình bày chi tiết trong bảng đặc tả use case và biểu đồ trình tự bên dưới:
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.8]{Hinhve/Đặc tả use case/uc13.png}
+    \caption{Bảng đặc tả use case "Xóa bàn ăn"}
+    \label{fig:uc13_spec}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.5]{Hinhve/Sequence Diagram/uc13.png}
+    \caption{Biểu đồ trình tự của use case "Xóa bàn ăn"}
+    \label{fig:uc13_seq}
+\end{figure}
+
+% UC14: Tạo món ăn
+\subsection{Use Case "Tạo món ăn"}
+Use case "Tạo món ăn" được trình bày chi tiết trong bảng đặc tả use case và biểu đồ trình tự bên dưới:
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.8]{Hinhve/Đặc tả use case/uc14.png}
+    \caption{Bảng đặc tả use case "Tạo món ăn"}
+    \label{fig:uc14_spec}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.5]{Hinhve/Sequence Diagram/uc14.png}
+    \caption{Biểu đồ trình tự của use case "Tạo món ăn"}
+    \label{fig:uc14_seq}
+\end{figure}
+
+% UC15: Xem danh sách món ăn
+\subsection{Use Case "Xem danh sách món ăn"}
+Use case "Xem danh sách món ăn" được trình bày chi tiết trong bảng đặc tả use case và biểu đồ trình tự bên dưới:
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.8]{Hinhve/Đặc tả use case/uc15.png}
+    \caption{Bảng đặc tả use case "Xem danh sách món ăn"}
+    \label{fig:uc15_spec}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.5]{Hinhve/Sequence Diagram/uc15.png}
+    \caption{Biểu đồ trình tự của use case "Xem danh sách món ăn"}
+    \label{fig:uc15_seq}
+\end{figure}
+
+% UC16: Sửa thông tin món ăn
+\subsection{Use Case "Sửa thông tin món ăn"}
+Use case "Sửa thông tin món ăn" được trình bày chi tiết trong bảng đặc tả use case và biểu đồ trình tự bên dưới:
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.8]{Hinhve/Đặc tả use case/uc16.png}
+    \caption{Bảng đặc tả use case "Sửa thông tin món ăn"}
+    \label{fig:uc16_spec}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.5]{Hinhve/Sequence Diagram/uc16.png}
+    \caption{Biểu đồ trình tự của use case "Sửa thông tin món ăn"}
+    \label{fig:uc16_seq}
+\end{figure}
+
+% UC17: Xóa món ăn
+\subsection{Use Case "Xóa món ăn"}
+Use case "Xóa món ăn" được trình bày chi tiết trong bảng đặc tả use case và biểu đồ trình tự bên dưới:
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.8]{Hinhve/Đặc tả use case/uc17.png}
+    \caption{Bảng đặc tả use case "Xóa món ăn"}
+    \label{fig:uc17_spec}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.5]{Hinhve/Sequence Diagram/uc17.png}
+    \caption{Biểu đồ trình tự của use case "Xóa món ăn"}
+    \label{fig:uc17_seq}
+\end{figure}
+
+% UC18: Xem danh sách nhân viên
+\subsection{Use Case "Xem danh sách nhân viên"}
+Use case "Xem danh sách nhân viên" được trình bày chi tiết trong bảng đặc tả use case và biểu đồ trình tự bên dưới:
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.8]{Hinhve/Đặc tả use case/uc18.png}
+    \caption{Bảng đặc tả use case "Xem danh sách nhân viên"}
+    \label{fig:uc18_spec}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.5]{Hinhve/Sequence Diagram/uc18.png}
+    \caption{Biểu đồ trình tự của use case "Xem danh sách nhân viên"}
+    \label{fig:uc18_seq}
+\end{figure}
+
+% UC19: Xóa nhân viên
+\subsection{Use Case "Xóa nhân viên"}
+Use case "Xóa nhân viên" được trình bày chi tiết trong bảng đặc tả use case và biểu đồ trình tự bên dưới:
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.8]{Hinhve/Đặc tả use case/uc19.png}
+    \caption{Bảng đặc tả use case "Xóa nhân viên"}
+    \label{fig:uc19_spec}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.5]{Hinhve/Sequence Diagram/uc19.png}
+    \caption{Biểu đồ trình tự của use case "Xóa nhân viên"}
+    \label{fig:uc19_seq}
+\end{figure}
+
+% UC20: Thêm món vào giỏ hàng
+\subsection{Use Case "Thêm món vào giỏ hàng"}
+Use case "Thêm món vào giỏ hàng" được trình bày chi tiết trong bảng đặc tả use case và biểu đồ trình tự bên dưới:
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.8]{Hinhve/Đặc tả use case/uc20.png}
+    \caption{Bảng đặc tả use case "Thêm món vào giỏ hàng"}
+    \label{fig:uc20_spec}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.5]{Hinhve/Sequence Diagram/uc20.png}
+    \caption{Biểu đồ trình tự của use case "Thêm món vào giỏ hàng"}
+    \label{fig:uc20_seq}
+\end{figure}
+
+% UC21: Xem thông tin giỏ hàng
+\subsection{Use Case "Xem thông tin giỏ hàng"}
+Use case "Xem thông tin giỏ hàng" được trình bày chi tiết trong bảng đặc tả use case và biểu đồ trình tự bên dưới:
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.8]{Hinhve/Đặc tả use case/uc21.png}
+    \caption{Bảng đặc tả use case "Xem thông tin giỏ hàng"}
+    \label{fig:uc21_spec}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.5]{Hinhve/Sequence Diagram/uc21.png}
+    \caption{Biểu đồ trình tự của use case "Xem thông tin giỏ hàng"}
+    \label{fig:uc21_seq}
+\end{figure}
+
+% UC22: Cập nhật thông tin giỏ hàng
+\subsection{Use Case "Cập nhật thông tin giỏ hàng"}
+Use case "Cập nhật thông tin giỏ hàng" được trình bày chi tiết trong bảng đặc tả use case và biểu đồ trình tự bên dưới:
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.8]{Hinhve/Đặc tả use case/uc22.png}
+    \caption{Bảng đặc tả use case "Cập nhật thông tin giỏ hàng"}
+    \label{fig:uc22_spec}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.5]{Hinhve/Sequence Diagram/uc22.png}
+    \caption{Biểu đồ trình tự của use case "Cập nhật thông tin giỏ hàng"}
+    \label{fig:uc22_seq}
+\end{figure}
+
+% UC23: Xóa món trong giỏ hàng
+\subsection{Use Case "Xóa món trong giỏ hàng"}
+Use case "Xóa món trong giỏ hàng" được trình bày chi tiết trong bảng đặc tả use case và biểu đồ trình tự bên dưới:
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.8]{Hinhve/Đặc tả use case/uc23.png}
+    \caption{Bảng đặc tả use case "Xóa món trong giỏ hàng"}
+    \label{fig:uc23_spec}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.5]{Hinhve/Sequence Diagram/uc23.png}
+    \caption{Biểu đồ trình tự của use case "Xóa món trong giỏ hàng"}
+    \label{fig:uc23_seq}
+\end{figure}
+
+% UC24: Quét QR Code
+\subsection{Use Case "Quét QR Code"}
+Use case "Quét QR Code" được trình bày chi tiết trong bảng đặc tả use case và biểu đồ trình tự bên dưới:
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.8]{Hinhve/Đặc tả use case/uc24.png}
+    \caption{Bảng đặc tả use case "Quét QR Code"}
+    \label{fig:uc24_spec}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.5]{Hinhve/Sequence Diagram/uc24.png}
+    \caption{Biểu đồ trình tự của use case "Quét QR Code"}
+    \label{fig:uc24_seq}
+\end{figure}
+
+% UC25: Thanh toán
+\subsection{Use Case "Thanh toán"}
+Use case "Thanh toán" được trình bày chi tiết trong bảng đặc tả use case và biểu đồ trình tự bên dưới:
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.8]{Hinhve/Đặc tả use case/uc25.png}
+    \caption{Bảng đặc tả use case "Thanh toán"}
+    \label{fig:uc25_spec}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.35]{Hinhve/Sequence Diagram/uc25.png}
+    \caption{Biểu đồ trình tự của use case "Thanh toán"}
+    \label{fig:uc25_seq}
+\end{figure}
+
+% ===================================================================
+% MỤC 2.4: YÊU CẦU PHI CHỨC NĂNG
+% ===================================================================
+\section{Yêu cầu phi chức năng}
+\label{section:2.4}
+Bên cạnh các yêu cầu về chức năng, hệ thống cần đáp ứng các yêu cầu phi chức năng sau để đảm bảo chất lượng và trải nghiệm người dùng.
+\begin{itemize}
+    \item \textbf{Tính khả dụng (Usability):} Giao diện người dùng phải được thiết kế đơn giản, trực quan, dễ sử dụng cho cả khách hàng và nhân viên nhà hàng. Các thao tác phải rõ ràng, giảm thiểu số bước cần thực hiện. Hệ thống phải có thiết kế đáp ứng (responsive design) để tương thích tốt trên các kích thước màn hình điện thoại khác nhau.
+    \item \textbf{Độ tin cậy (Reliability):} Hệ thống phải hoạt động ổn định 24/7. Dữ liệu về đơn hàng và thanh toán phải được đảm bảo toàn vẹn, không bị mất mát hay sai lệch ngay cả khi có sự cố.
+    \item \textbf{Bảo mật (Security):} Mọi dữ liệu trao đổi giữa client và server phải được mã hóa sử dụng giao thức HTTPS. Hệ thống phải có các biện pháp phòng chống các hình thức tấn công web phổ biến như SQL Injection, Cross-Site Scripting (XSS). Quá trình thanh toán phải được thực hiện qua các cổng thanh toán uy tín, tuân thủ các tiêu chuẩn bảo mật.
+    \item \textbf{Tính bảo trì (Maintainability):} Mã nguồn của hệ thống cần được tổ chức theo các module rõ ràng, có tài liệu và chú thích đầy đủ để thuận tiện cho việc sửa lỗi, nâng cấp và phát triển các tính năng mới trong tương lai.
+\end{itemize}
+
+% ===================================================================
+% KẾT LUẬN CHƯƠNG
+% ===================================================================
+Chương này đã thực hiện việc khảo sát chi tiết hiện trạng các quy trình nghiệp vụ trong nhà hàng và phân tích các giải pháp công nghệ tương tự đang có trên thị trường. Từ đó, chương đã xác định và định nghĩa rõ ràng các yêu cầu của hệ thống, bao gồm cả yêu cầu chức năng và phi chức năng. Các chức năng đã được mô hình hóa bằng biểu đồ Use Case và một số Use Case quan trọng nhất đã được đặc tả chi tiết. Toàn bộ các yêu cầu được trình bày trong chương này sẽ là cơ sở và kim chỉ nam cho các giai đoạn thiết kế kiến trúc, thiết kế cơ sở dữ liệu và triển khai hệ thống sẽ được trình bày trong các chương tiếp theo.
+\end{document}
